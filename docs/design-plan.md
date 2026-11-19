@@ -65,8 +65,24 @@ Outputs are standard GIS files (GeoTIFF rasters and GeoPackage vectors), so they
 
 ## 4. User experience walkthrough
 
+The screens below are **mockups**: the layout is proposed, but the numbers and the map are made up. They use the same header, sidebar and footer images, colours and font as FIMbench, FIMeval and FIMsim, so FIMbox looks like part of the same family on the CIROH portal. The FIMbox logo is a placeholder.
+
+The **orange labels** on each screen are section numbers in this document. Each one points to where that feature is explained. The key under each screen lists them.
+
 ### 4.1 Home / My runs
 A list of the user's runs: area, flow source, date, status (queued / running / done / failed), and when it was created. A large **New run** button. A map in the background shows the areas that are already built and ready (fast runs) versus areas that aren't built yet (the first run takes longer).
+
+![Mockup: home screen with the list of runs and a map of ready areas](images/mockup-4-1-home.png)
+
+**Key:** each orange number on the screen above is a section of this plan. Go to that section for the details.
+
+| Orange label | What it marks on the screen |
+|--------------|-----------------------------|
+| **4.1** | The run list, in the main pane and in the sidebar under *Recent runs* |
+| **6.1** | Area status on the map: **Ready** (terrain already built, so runs take minutes), **Building now**, or **Not built yet** |
+| **6.2** | A run waiting for another run to finish building its area. It waits; it doesn't fail |
+| **7** | A failed run with a plain-language reason and **Retry** |
+| **8** | Sign-in through HydroShare |
 
 ### 4.2 New run (a 3-step wizard)
 
@@ -74,6 +90,16 @@ A list of the user's runs: area, flow source, date, status (queued / running / d
 - Click a watershed on the map, or search by name or HUC8 code.
 - The panel shows whether the area is **Ready** (terrain already built) or **Needs building** (first run, with an estimated time).
 - Size cap: one HUC8 per run in the first version.
+
+![Mockup: new run, step 1, choosing an area](images/mockup-4-2-new-run-area.png)
+
+**Key:** each orange number on the screen above is a section of this plan. Go to that section for the details.
+
+| Orange label | What it marks on the screen |
+|--------------|-----------------------------|
+| **4.2** | The three wizard steps |
+| **6.1** | Whether the area is **Ready** or **Needs building**, and what that means for wait time and quota |
+| **9** | The one-HUC8-per-run limit |
 
 **Step 2 — Flow and time**
 - Flow source: *NWM Retrospective* (historical), *NWM Analysis* (recent), *NWM Forecast* (upcoming), *USGS gauges* (observed), *GEOGLOWS*.
@@ -85,11 +111,33 @@ A list of the user's runs: area, flow source, date, status (queued / running / d
 - An **Advanced** section that is collapsed by default.
 - A summary with an estimated run time, then **Start run**.
 
+![Mockup: new run, step 3, options and confirm](images/mockup-4-2-new-run-confirm.png)
+
+**Key:** each orange number on the screen above is a section of this plan. Go to that section for the details.
+
+| Orange label | What it marks on the screen |
+|--------------|-----------------------------|
+| **4.2** | The flow chart from step 2, used to pick the peak time |
+| **6.4** | The three levels of settings: **Basic options**, **Advanced settings** (collapsed, power users only) and **Import / export** of a full configuration |
+| **6.1** | The time estimate. It's short because the area is already built |
+| **8** | Runs left this month (quota) |
+
 ### 4.3 Run in progress
 - A stage-by-stage progress bar (Stage inputs → Terrain → Streamflow → Flood map).
 - A live short log for power users (collapsed by default).
 - The user can leave the page; they'll get an email or in-app notice when the run finishes.
 - If another run is already building the same area, the screen says "Waiting for area to finish building," not an error.
+
+![Mockup: a run in progress](images/mockup-4-3-run-progress.png)
+
+**Key:** each orange number on the screen above is a section of this plan. Go to that section for the details.
+
+| Orange label | What it marks on the screen |
+|--------------|-----------------------------|
+| **4.3** | The run page, and the notice that the user can leave and be told when the run finishes |
+| **6.1** | The *Terrain* stage is skipped because this run reuses the shared area build |
+| **6.2** | What the user sees if another run is still building the area |
+| **6.3** | The live log, read from FIMbox's own log file |
 
 ### 4.4 Results
 - Map layers: **flood extent**, **flood depth** (colour ramp), stream network, area boundary; optional FEMA flood zones for comparison.
@@ -97,6 +145,16 @@ A list of the user's runs: area, flow source, date, status (queued / running / d
 - Side panel: run settings, flows used (table and chart), summary statistics (flooded area, max depth).
 - **Download** button: individual layers or a full zip, plus a small run report (settings, data sources, versions).
 - **Run again** button: clone the run with a new date or flow source.
+
+![Mockup: results on the map with downloads](images/mockup-4-4-results.png)
+
+**Key:** each orange number on the screen above is a section of this plan. Go to that section for the details.
+
+| Orange label | What it marks on the screen |
+|--------------|-----------------------------|
+| **4.4** | Map layers and transparency, click-for-depth, and **Run again** |
+| **13** | The map layers are published by GeoServer through Tethys |
+| **6.6** | Downloads, including the run report (settings, data sources, versions) for reproducing the run |
 
 ---
 

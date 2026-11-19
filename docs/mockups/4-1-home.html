@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>FIMbox · My runs</title>
+<link rel="stylesheet" href="mock.css"></head>
+<body><div class="app">
+  <header class="hdr">
+    <div class="brand"><div class="logo" aria-label="FIMbox logo (to be designed)"></div>
+      <div><h1 class="title">FIMbox</h1><p class="tagline">Build flood inundation maps for any U.S. watershed, from your browser</p></div></div>
+    <div class="hdr-actions"><span class="pill alpha">Alpha</span><span class="pill">Documentation</span></div>
+  </header>
+  <div class="body">
+  <nav class="nav">
+    <div class="new-btn">＋ New Run</div>
+    <div class="nav-item">My runs</div>
+    <div class="nav-item">Documentation</div>
+    <div class="nav-sec">Recent runs <span class="co">4.1</span></div>
+    <div class="run"><strong>Upper Guadalupe · 12100201</strong><div class="meta"><span>USGS gauges · 2025-07-04</span></div><div class="meta"><span class="st running">Running</span><span>#43</span></div></div><div class="run"><strong>Upper Guadalupe · 12100201</strong><div class="meta"><span>NWM Retrospective · 2025-07-04</span></div><div class="meta"><span class="st done">Done</span><span>#41</span></div></div><div class="run"><strong>HUC8 03160204</strong><div class="meta"><span>NWM Forecast · 2026-11-20</span></div><div class="meta"><span class="st waiting">Waiting for area</span><span>#40</span></div></div><div class="run"><strong>HUC8 07080209</strong><div class="meta"><span>NWM Analysis · 2026-11-17</span></div><div class="meta"><span class="st failed">Failed</span><span>#38</span></div></div>
+    <div class="nav-foot">Signed in as <strong>jdoe</strong> via HydroShare <span class="co">8</span><br><a>Sign out</a></div>
+  </nav>
+  <main class="detail" style="position:relative">
+  <div class="row" style="justify-content:space-between">
+    <div><h2 class="h2">My runs <span class="co">4.1</span></h2><div class="muted">Your flood map runs. Open one to see its map and downloads.</div></div>
+    <span class="btn primary" style="font-size:1rem;padding:.7rem 1.4rem">＋ New run</span>
+  </div>
+  <div class="card" style="padding:.4rem .8rem">
+    <table><thead><tr><th>Area</th><th>Flow source</th><th>Event date</th><th>Status</th><th>Created</th></tr></thead><tbody><tr><td><strong>Upper Guadalupe · 12100201</strong></td><td>USGS gauges</td><td>2025-07-04</td><td><span class='st running'>Running</span></td><td class='muted'>Nov 19</td></tr><tr><td><strong>Upper Guadalupe · 12100201</strong></td><td>NWM Retrospective</td><td>2025-07-04</td><td><span class='st done'>Done</span></td><td class='muted'>Nov 18</td></tr><tr><td><strong>HUC8 03160204</strong></td><td>NWM Forecast</td><td>2026-11-20</td><td><span class='st waiting'>Waiting for area</span> <span class="co">6.2</span></td><td class='muted'>Nov 19</td></tr><tr><td><strong>HUC8 07080209</strong></td><td>NWM Analysis</td><td>2026-11-17</td><td><span class='st failed'>Failed</span> <span class='muted' style='font-size:.75rem'>NWM data service unavailable · Retry</span> <span class="co">7</span></td><td class='muted'>Nov 17</td></tr></tbody></table>
+  </div>
+  <div class="card" style="flex:1;display:flex;flex-direction:column;gap:.6rem;min-height:0">
+    <div class="row" style="justify-content:space-between"><div><strong>Areas</strong> <span class="co">6.1</span>
+      <span class="muted"> · Ready areas run in minutes. Others need a one-time terrain build first, then they're ready for everyone.</span></div></div>
+    <div class="map" style="flex:1"><svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid slice"><rect width="100%" height="100%" fill="#eef0e4"/><path d="M -20,30 C 200,0 400,55 600,20 S 900,50 1020,25" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,68 C 200,38 400,93 600,58 S 900,88 1020,63" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,106 C 200,76 400,131 600,96 S 900,126 1020,101" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,144 C 200,114 400,169 600,134 S 900,164 1020,139" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,182 C 200,152 400,207 600,172 S 900,202 1020,177" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,220 C 200,190 400,245 600,210 S 900,240 1020,215" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,258 C 200,228 400,283 600,248 S 900,278 1020,253" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,296 C 200,266 400,321 600,286 S 900,316 1020,291" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,334 C 200,304 400,359 600,324 S 900,354 1020,329" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,372 C 200,342 400,397 600,362 S 900,392 1020,367" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M -20,410 C 200,380 400,435 600,400 S 900,430 1020,405" fill="none" stroke="#d9dccb" stroke-width="1"/><path d="M 0,120 L 1000,170" stroke="#e2d5b8" stroke-width="3" fill="none"/><path d="M 300,0 L 360,420" stroke="#e2d5b8" stroke-width="2.5" fill="none"/><path d="M 20,300 C 160,260 260,330 400,280 S 600,190 760,230 S 900,330 990,300" fill="none" stroke="#79b4da" stroke-width="3.2" stroke-linecap="round"/><path d="M 400,280 C 380,200 330,160 260,90" fill="none" stroke="#79b4da" stroke-width="1.6" stroke-linecap="round"/><path d="M 600,205 C 610,140 640,90 700,40" fill="none" stroke="#79b4da" stroke-width="1.6" stroke-linecap="round"/><path d="M 760,230 C 820,170 870,120 930,90" fill="none" stroke="#79b4da" stroke-width="1.6" stroke-linecap="round"/><path d="M 160,280 C 150,330 170,370 200,410" fill="none" stroke="#79b4da" stroke-width="1.4" stroke-linecap="round"/><path d="M 520,250 C 540,320 560,360 600,420" fill="none" stroke="#79b4da" stroke-width="1.4" stroke-linecap="round"/><defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#FFC107" fill-opacity=".25"/><line x1="0" y1="0" x2="0" y2="10" stroke="#e0a800" stroke-width="4"/></pattern></defs><polygon points="40,40 230,20 300,120 250,230 90,240 30,150" fill="none" stroke="#7d8a8f" stroke-width="1.2" stroke-dasharray="5 4"/><polygon points="230,20 430,30 470,140 300,120" fill="none" stroke="#7d8a8f" stroke-width="1.2" stroke-dasharray="5 4"/><polygon points="300,120 470,140 520,260 380,300 250,230" fill="#25C2DF" fill-opacity=".38" stroke="#1f8ea4" stroke-width="2"/><polygon points="430,30 640,20 690,130 470,140" fill="none" stroke="#7d8a8f" stroke-width="1.2" stroke-dasharray="5 4"/><polygon points="470,140 690,130 720,280 520,260" fill="#25C2DF" fill-opacity=".38" stroke="#1f8ea4" stroke-width="2"/><polygon points="90,240 250,230 380,300 330,400 120,390" fill="none" stroke="#7d8a8f" stroke-width="1.2" stroke-dasharray="5 4"/><polygon points="380,300 520,260 720,280 760,400 330,400" fill="url(#hatch)" stroke="#c99700" stroke-width="2"/><polygon points="640,20 900,40 950,200 720,280 690,130" fill="#25C2DF" fill-opacity=".38" stroke="#1f8ea4" stroke-width="2"/><polygon points="720,280 950,200 970,390 760,400" fill="none" stroke="#7d8a8f" stroke-width="1.2" stroke-dasharray="5 4"/><text x="420" y="215" font-size="15" font-weight="700" fill="#152428" text-anchor="middle" font-family="Alan Sans, sans-serif">Ready</text><text x="600" y="200" font-size="15" font-weight="700" fill="#152428" text-anchor="middle" font-family="Alan Sans, sans-serif">Upper Guadalupe</text><text x="560" y="345" font-size="15" font-weight="700" fill="#152428" text-anchor="middle" font-family="Alan Sans, sans-serif">Building</text></svg>
+      <div class="map-ctrl"><span>+</span><span>−</span></div>
+      <div class="legend" style="left:12px;bottom:12px"><strong>Area status</strong>
+        <div><span class="sw" style="background:rgba(37,194,223,.45)"></span>Ready (terrain built)</div>
+        <div><span class="sw" style="background:repeating-linear-gradient(45deg,#FFC107 0 4px,#fff3c4 4px 8px)"></span>Building now</div>
+        <div><span class="sw" style="background:#fff;border:1.5px dashed #7d8a8f"></span>Not built yet</div></div>
+    </div>
+  </div></main>
+  </div>
+  <footer class="ftr">
+    <p>FIMbox by SDML · Data © USGS, NOAA</p>
+    <div class="logos"><img src="../../tethysapp/fimbox_gui/public/images/1_CIROH-Horizontal-Logo_AI-Canva-470x125px.png" alt="CIROH"><img src="../../tethysapp/fimbox_gui/public/images/3_UA-University-of-Alabama_Logo.png" alt="University of Alabama"><img src="../../tethysapp/fimbox_gui/public/images/4_SDML-lab_logo.png" alt="Surface Dynamics Modeling Lab"><img src="../../tethysapp/fimbox_gui/public/images/5_BYU-Brigham-Young-University_Logo.png" alt="Brigham Young University"><img src="../../tethysapp/fimbox_gui/public/images/6_Aquaveo-blue-black_Logo.png" alt="Aquaveo"></div>
+    <p class="copy">© 2026 SDML · Mockup, not final design</p>
+  </footer>
+</div></body></html>

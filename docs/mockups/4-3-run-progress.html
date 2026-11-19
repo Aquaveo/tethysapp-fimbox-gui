@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>FIMbox · Run in progress</title>
+<link rel="stylesheet" href="mock.css"></head>
+<body><div class="app">
+  <header class="hdr">
+    <div class="brand"><div class="logo" aria-label="FIMbox logo (to be designed)"></div>
+      <div><h1 class="title">FIMbox</h1><p class="tagline">Build flood inundation maps for any U.S. watershed, from your browser</p></div></div>
+    <div class="hdr-actions"><span class="pill alpha">Alpha</span><span class="pill">Documentation</span></div>
+  </header>
+  <div class="body">
+  <nav class="nav">
+    <div class="new-btn">＋ New Run</div>
+    <div class="nav-item">My runs</div>
+    <div class="nav-item">Documentation</div>
+    <div class="nav-sec">Recent runs </div>
+    <div class="run sel"><strong>Upper Guadalupe · 12100201</strong><div class="meta"><span>USGS gauges · 2025-07-04</span></div><div class="meta"><span class="st running">Running</span><span>#43</span></div></div><div class="run"><strong>Upper Guadalupe · 12100201</strong><div class="meta"><span>NWM Retrospective · 2025-07-04</span></div><div class="meta"><span class="st done">Done</span><span>#41</span></div></div><div class="run"><strong>HUC8 03160204</strong><div class="meta"><span>NWM Forecast · 2026-11-20</span></div><div class="meta"><span class="st waiting">Waiting for area</span><span>#40</span></div></div><div class="run"><strong>HUC8 07080209</strong><div class="meta"><span>NWM Analysis · 2026-11-17</span></div><div class="meta"><span class="st failed">Failed</span><span>#38</span></div></div>
+    <div class="nav-foot">Signed in as <strong>jdoe</strong> via HydroShare <br><a>Sign out</a></div>
+  </nav>
+  <main class="detail" style="position:relative">
+  <div class="card row" style="justify-content:space-between">
+    <div><div class="eyebrow">Run #43 <span class="co">4.3</span></div><h2 class="h2">Upper Guadalupe · 12100201</h2>
+      <div class="muted">USGS gauges · 2025-07-04 · started 09:39</div></div>
+    <div class="row"><span class="st running" style="font-size:.85rem;padding:.25rem .8rem">● Running</span><span class="btn secondary">Cancel run</span></div>
+  </div>
+  <div class="card" style="position:relative">
+    <div class="row" style="align-items:flex-start;gap:0;padding:.4rem 1rem">
+      <div style="display:grid;justify-items:center;gap:.35rem;text-align:center;width:200px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--color-primary);color:#fff;font-weight:700;font-size:1.1rem">✓</span><strong>Stage inputs</strong><span class="muted" style="font-size:.78rem;line-height:1.35">Reused from the area build</span></div><div style="flex:1;height:3px;background:var(--color-primary);margin-top:20px"></div>
+      <div style="display:grid;justify-items:center;gap:.35rem;text-align:center;width:200px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--color-primary);color:#fff;font-weight:700;font-size:1.1rem">✓</span><strong>Terrain</strong><span class="muted" style="font-size:.78rem;line-height:1.35">Shared area build, made Nov 18. Skipped for this run.</span></div><div style="flex:1;height:3px;background:var(--color-primary);margin-top:20px"></div>
+      <div style="display:grid;justify-items:center;gap:.35rem;text-align:center;width:200px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--color-primary);background:#fff;box-shadow:0 0 0 6px #d7f4fa"><span style="width:14px;height:14px;border-radius:50%;background:var(--color-primary)"></span></span><strong>Streamflow</strong><span class="muted" style="font-size:.78rem;line-height:1.35">Fetching USGS gauge flows · 12 of 31</span></div><div style="flex:1;height:3px;background:var(--color-border);margin-top:20px"></div>
+      <div style="display:grid;justify-items:center;gap:.35rem;text-align:center;width:200px"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--color-border);background:#fff"></span><strong>Flood map</strong><span class="muted" style="font-size:.78rem;line-height:1.35">Extent and depth rasters</span></div>
+    </div>
+    <span class="co abs" style="left:420px;top:8px">6.1</span>
+    <div style="margin:1rem 1rem .2rem"><div style="height:10px;border-radius:5px;background:var(--color-surface-alt);overflow:hidden"><div style="width:58%;height:100%;background:var(--color-primary)"></div></div>
+      <div class="row muted" style="justify-content:space-between;font-size:.8rem;margin-top:.35rem"><span>58%</span><span>About 4 minutes left (estimate)</span></div></div>
+  </div>
+  <div class="card" style="border-color:var(--color-primary);background:#f3fcfe;box-shadow:none">
+    🔔 You can close this page. We'll email you and show a notice here when the run finishes. <span class="co">4.3</span>
+  </div>
+  <div class="card" style="border-color:#f0d27a;background:#fffaeb;box-shadow:none">
+    <strong>When the area isn't built yet:</strong> if another run is already building this area, your run shows
+    <span class="st waiting">Waiting for area to finish building</span> and starts by itself afterwards. It doesn't fail and doesn't build twice. <span class="co">6.2</span>
+  </div>
+  <div class="card" style="flex:1">
+    <div class="row" style="justify-content:space-between"><strong>▾ Live log</strong><span class="muted" style="font-size:.8rem">for power users · collapsed by default <span class="co">6.3</span></span></div>
+    <pre style="margin:.6rem 0 0;background:#0f2a33;color:#cdeef6;border-radius:.6rem;padding:.8rem 1rem;font:12.5px/1.6 ui-monospace,Consolas,monospace">09:41:02  INFO  StreamflowPipeline: USGS gauges for 12100201 (31 sites)
+09:41:05  INFO  fetched 08165500 Guadalupe Rv at Hunt, TX
+09:41:07  INFO  fetched 08166200 Guadalupe Rv at Kerrville, TX
+09:41:09  INFO  12 of 31 gauges done</pre>
+  </div></main>
+  </div>
+  <footer class="ftr">
+    <p>FIMbox by SDML · Data © USGS, NOAA</p>
+    <div class="logos"><img src="../../tethysapp/fimbox_gui/public/images/1_CIROH-Horizontal-Logo_AI-Canva-470x125px.png" alt="CIROH"><img src="../../tethysapp/fimbox_gui/public/images/3_UA-University-of-Alabama_Logo.png" alt="University of Alabama"><img src="../../tethysapp/fimbox_gui/public/images/4_SDML-lab_logo.png" alt="Surface Dynamics Modeling Lab"><img src="../../tethysapp/fimbox_gui/public/images/5_BYU-Brigham-Young-University_Logo.png" alt="Brigham Young University"><img src="../../tethysapp/fimbox_gui/public/images/6_Aquaveo-blue-black_Logo.png" alt="Aquaveo"></div>
+    <p class="copy">© 2026 SDML · Mockup, not final design</p>
+  </footer>
+</div></body></html>
