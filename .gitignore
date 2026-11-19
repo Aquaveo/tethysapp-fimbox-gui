@@ -14,8 +14,10 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Anchored to the repo root: an unanchored lib/ would also ignore React/Next.js
+# source folders such as reactapp/src/lib/.
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -151,6 +153,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -221,3 +225,84 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =====================================================
+# Added for tethysapp-fimbox-gui
+# =====================================================
+
+# Node / React / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+.eslintcache
+.turbo/
+.vercel/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Django / Tethys
+/staticfiles/
+/media/
+# Built React/Next.js bundle copied into the app (rebuilt on deploy)
+tethysapp/fimbox_gui/public/frontend/*
+!tethysapp/fimbox_gui/public/frontend/.gitkeep
+# App and user workspaces hold run data (AOI folders, results)
+tethysapp/fimbox_gui/workspaces/
+# Local FIMbox/AOI scratch folders
+/aoi/
+/cache/
+
+# Geospatial data: never commit. Inputs and results are large, are regenerated
+# by FIMbox, and live in object storage. Case-insensitive where extensions vary.
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.vrt
+*.ovr
+*.aux.xml
+*.img
+*.asc
+*.gpkg
+*.gpkg-journal
+*.gpkg-shm
+*.gpkg-wal
+*.[gG][eE][oO][jJ][sS][oO][nN]
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.sbn
+*.sbx
+*.qix
+*.fgb
+*.parquet
+*.nc
+*.nc4
+*.h5
+*.hdf5
+*.zarr/
+*.las
+*.laz
+*.mbtiles
+*.pmtiles
+# Zipped result bundles from runs
+*.zip
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Claude Code: local, machine-specific, not shared
+.claude/
+CLAUDE.local.md
+.superpowers/
+docs/superpowers/

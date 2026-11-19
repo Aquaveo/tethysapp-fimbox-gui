@@ -1,0 +1,45 @@
+# tethysapp-fimbox-gui
+
+Web app GUI for **[FIMbox](https://github.com/sdmlua/fimbox)**: produce flood
+inundation maps in the browser, with no local Python environment, GIS stack or
+model installation required.
+
+FIMbox, from the Surface Dynamics Modeling Lab at the University of Alabama,
+builds flood extent and depth maps with NOAA's Height Above Nearest Drainage
+(HAND) method. This app wraps it as a hosted service:
+
+1. Pick an area (a HUC8 watershed) on a map.
+2. Choose a streamflow source (NWM, USGS gauges, GEOGLOWS) and a date or event.
+3. Start the run and watch its progress.
+4. View the flood extent and depth on the map, and download the results.
+
+The terrain processing for an area is built once and shared, so later runs on
+the same area only fetch streamflow and generate the map.
+
+## Status
+
+Design phase. No app code yet. See the
+[design plan](docs/design-plan.md) for the user experience, architecture,
+phases and open decisions.
+
+## Architecture (planned)
+
+Hosted on the **CIROH Tethys portal**, alongside
+[FIMeval GUI](https://github.com/Aquaveo/tethysapp-fimeval-gui) and
+[FIMsim GUI](https://github.com/Aquaveo/tethysapp-fimsim-gui).
+
+- **Tethys Platform 4** (Django) back end: accounts (including HydroShare
+  sign-in), the API, PostGIS storage, and GeoServer for publishing results as
+  map layers.
+- **React front end**, using the Tethys Next.js scaffold.
+- **FIMbox runs in separate worker containers**, never inside the portal.
+
+## Data
+
+Geospatial files (GeoTIFF, GeoPackage, shapefiles, NetCDF and others) are never
+committed. FIMbox inputs and results are large and live in object storage; see
+`.gitignore`.
+
+## License
+
+[GPL-3.0](LICENSE), the same license as FIMbox.
