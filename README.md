@@ -20,7 +20,9 @@ the same area only fetch streamflow and generate the map.
 
 Design phase. No app code yet. See the
 [design plan](docs/design-plan.md) for the user experience, architecture,
-phases and open decisions.
+phases and open decisions, and the
+[developer's guide](docs/developer-guide.md) for project status, background
+and the reasons behind each decision.
 
 ## Architecture (planned)
 
