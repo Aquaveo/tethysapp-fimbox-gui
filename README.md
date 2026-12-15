@@ -18,11 +18,22 @@ the same area only fetch streamflow and generate the map.
 
 ## Status
 
-Design phase. No app code yet. See the
-[design plan](docs/design-plan.md) for the user experience, architecture,
-phases and open decisions, and the
-[developer's guide](docs/developer-guide.md) for project status, background
-and the reasons behind each decision.
+End of the design phase. A clickable front-end demo runs in `reactapp/`; its
+back end is simulated in the browser, so its flood maps and flows are made up.
+The Tethys back end and FIMbox workers are not built yet.
+
+Try the demo (Node.js 20 or later):
+
+```bash
+cd reactapp
+npm install
+npm run dev     # http://localhost:5173
+```
+
+See the [design plan](docs/design-plan.md) for the user experience,
+architecture, phases and open decisions, and the
+[developer's guide](docs/developer-guide.md) for setup, status, architecture,
+next steps and the reasons behind each decision.
 
 ## Architecture (planned)
 
