@@ -85,6 +85,7 @@ export const DEFAULT_OPTIONS: RunOptions = {
   outputs: { extent: true, depth: true },
   manningsN: 0.06,
   femaComparison: false,
+  advanced: {},
 };
 
 /** Clamp a date into a source's range, so switching sources keeps a valid pick. */

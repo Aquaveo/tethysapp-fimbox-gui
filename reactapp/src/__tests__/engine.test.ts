@@ -102,6 +102,24 @@ describe('step', () => {
   });
 });
 
+describe('private area builds', () => {
+  it('builds its own terrain on a Ready area and leaves the shared build alone', () => {
+    const [s, run] = startRun(freshState(area('A', 'ready')), { ...req('A'), privateBuild: true }, 0);
+    expect(run.status).toBe('building');
+    expect(run.stages[0].state).toBe('running');
+    expect(s.areas.A.status).toBe('ready');
+    const done = step(s, AREA_BUILD_MS + EVENT_MS);
+    expect(done.runs[0].status).toBe('succeeded');
+    expect(done.areas.A.status).toBe('ready');
+  });
+
+  it('does not mark a Not built area Ready when its private build finishes', () => {
+    const [s] = startRun(freshState(area('A', 'not_built')), { ...req('A'), privateBuild: true }, 0);
+    expect(s.areas.A.status).toBe('not_built');
+    expect(step(s, AREA_BUILD_MS).areas.A.status).toBe('not_built');
+  });
+});
+
 describe('retry', () => {
   function failedAtStreamflow(): SimState {
     const [s] = startRun(freshState(area('A', 'ready')), req('A'), 0);

@@ -1,8 +1,9 @@
 # Lint gate: run `flake8` from the repo root. Same line length as FIMsim GUI;
-# public/ holds the built front-end bundle and static images.
+# public/ holds the built front-end bundle and static images; node_modules/ can
+# hold third-party Python files (e.g. flatted).
 [flake8]
 max-line-length = 100
-extend-exclude = tethysapp/fimbox_gui/public
+extend-exclude = tethysapp/fimbox_gui/public,reactapp/node_modules
 # The mockup builder is mostly HTML template strings, which don't wrap well.
 per-file-ignores =
     docs/mockups/build_mockups.py: E501

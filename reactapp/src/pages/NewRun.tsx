@@ -10,6 +10,8 @@ import Hydrograph from '../components/Hydrograph';
 import { AreaChip } from '../components/StatusChip';
 import { syntheticHydrograph, peakOf, flowAt } from '../lib/hydrograph';
 import { DEFAULT_OPTIONS, FLOW_SOURCES, FLOW_SOURCE_LABEL, clampDate } from '../sim/catalog';
+import AdvancedSettings from '../components/AdvancedSettings';
+import { MANNINGS_N_KEY, changesAreaBuild, cleanOverrides, lookup } from '../fimbox/settings';
 
 const STEPS = ['Area', 'Flow and time', 'Options and confirm'];
 const TODAY = new Date();
@@ -26,9 +28,18 @@ function parseImported(text: string): Partial<NewRunRequest> {
       outputs: { extent: o.outputs?.extent !== false, depth: o.outputs?.depth !== false },
       manningsN: typeof o.manningsN === 'number' && o.manningsN > 0 && o.manningsN < 1 ? o.manningsN : DEFAULT_OPTIONS.manningsN,
       femaComparison: o.femaComparison === true,
+      // Unknown keys, bad values and values equal to FIMbox's defaults are dropped.
+      advanced: o.advanced && typeof o.advanced === 'object' ? cleanOverrides(o.advanced) : {},
     };
   }
   return out;
+}
+
+const FIMBOX_MANNINGS_N = Number(lookup(MANNINGS_N_KEY)?.field.default ?? DEFAULT_OPTIONS.manningsN);
+
+/** A run makes a private area build when it changes any terrain-stage setting (§6.1). */
+function makesPrivateBuild(o: RunOptions): boolean {
+  return o.manningsN !== FIMBOX_MANNINGS_N || changesAreaBuild(o.advanced);
 }
 
 export default function NewRun() {
@@ -64,7 +75,7 @@ export default function NewRun() {
     return !q || a.name.toLowerCase().includes(q) || a.huc8.includes(q) || a.state.toLowerCase() === q;
   });
 
-  const request: NewRunRequest | null = huc8 ? { huc8, source, datetime, options } : null;
+  const request: NewRunRequest | null = huc8 ? { huc8, source, datetime, options, privateBuild: makesPrivateBuild(options) } : null;
   const canNext = step === 0 ? !!area : step === 1 ? !!picked : !!request && (options.outputs.extent || options.outputs.depth);
 
   function chooseSource(id: FlowSourceId) {
@@ -223,18 +234,17 @@ export default function NewRun() {
                   const v = Number(e.target.value);
                   if (v >= 0.01 && v <= 0.2) setOptions({ ...options, manningsN: v });
                 }} />
+              <span className="muted small">
+                FIMbox reads this as <code>CreateHAND.mannings_n</code> (default {FIMBOX_MANNINGS_N}), part of the terrain stage.
+                {options.manningsN !== FIMBOX_MANNINGS_N && <strong> Changing it makes a private area build.</strong>}
+              </span>
             </label>
             <label className="check"><input type="checkbox" checked={options.femaComparison}
               onChange={(e) => setOptions({ ...options, femaComparison: e.target.checked })} /> Compare with FEMA flood zones</label>
 
-            <details className="advanced">
-              <summary>Advanced settings (power users)</summary>
-              <p className="muted small">
-                In Phase 1 this panel is generated from FIMbox’s own configuration classes, so it stays in step with
-                FIMbox releases. Changing a terrain setting makes a private area build.
-              </p>
-              <label className="field"><span>HAND resolution</span><input className="txt" disabled value="10 m (default)" /></label>
-              <label className="field"><span>Bridge healing</span><input className="txt" disabled value="Off (default)" /></label>
+            <details className="advanced" open={Object.keys(options.advanced).length > 0}>
+              <summary>Advanced settings (power users){Object.keys(options.advanced).length > 0 && ` · ${Object.keys(options.advanced).length} changed`}</summary>
+              <AdvancedSettings overrides={options.advanced} onChange={(advanced) => setOptions({ ...options, advanced })} />
             </details>
 
             <div className="row">
@@ -251,8 +261,19 @@ export default function NewRun() {
               <dt>Flow</dt><dd>{FLOW_SOURCE_LABEL[source]} · {datetime.replace('T', ' ')} UTC</dd>
               <dt>Outputs</dt><dd>{[options.outputs.extent && 'Extent', options.outputs.depth && 'Depth'].filter(Boolean).join(' + ')}{options.femaComparison ? ' · FEMA comparison' : ''}</dd>
               <dt>Manning’s n</dt><dd>{options.manningsN}</dd>
+              <dt>FIMbox settings</dt>
+              <dd>
+                {Object.keys(options.advanced).length === 0 ? 'FIMbox defaults' : (
+                  <ul className="overrides">
+                    {Object.entries(options.advanced).map(([k, v]) => (
+                      <li key={k}><code>{k}</code> = {String(v)} <span className="muted small">(default {String(lookup(k)?.field.default)})</span></li>
+                    ))}
+                  </ul>
+                )}
+              </dd>
               <dt>Estimated time</dt>
-              <dd>{area.status === 'ready' ? 'A few minutes (area already built)' : area.status === 'building' ? 'Waits for the area build, then a few minutes' : 'Longer: includes the area build'}
+              <dd>{makesPrivateBuild(options) ? 'Longer: makes a private area build for these terrain settings'
+                : area.status === 'ready' ? 'A few minutes (area already built)' : area.status === 'building' ? 'Waits for the area build, then a few minutes' : 'Longer: includes the area build'}
                 <div className="muted small">Placeholder until the Phase 0 benchmark. The demo runs sped up.</div></dd>
               <dt>Quota</dt><dd>17 of 20 runs left this month <span className="muted small">(demo)</span></dd>
             </dl>

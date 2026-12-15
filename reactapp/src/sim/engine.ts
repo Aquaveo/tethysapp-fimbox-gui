@@ -98,7 +98,11 @@ export function startRun(state: SimState, req: NewRunRequest, now: number): [Sim
   };
   log(run, now, `Run #${run.id} queued for HUC8 ${area.huc8} (${area.name})`);
 
-  if (area.status === 'ready') {
+  if (run.privateBuild) {
+    run.status = 'building';
+    log(run, now, 'Custom terrain settings: building a private area build (not shared, shared build untouched)');
+    startStage(run, 'inputs', now);
+  } else if (area.status === 'ready') {
     run.status = 'running';
     skipAreaBuild(run, now);
     startStage(run, 'streamflow', now);
@@ -151,8 +155,10 @@ export function step(state: SimState, now: number): SimState {
       cur.endedAt = endAt;
       log(run, endAt, STAGE_LOG[cur.key].end);
       if (cur.key === 'terrain' && run.status === 'building') {
-        area.status = 'ready';
-        area.buildingBy = undefined;
+        if (!run.privateBuild) {
+          area.status = 'ready';
+          area.buildingBy = undefined;
+        }
         run.status = 'running';
       }
       const idx = STAGES.findIndex((s) => s.key === cur.key);

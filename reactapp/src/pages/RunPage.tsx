@@ -36,6 +36,12 @@ function Progress({ run, area }: { run: Run; area: Area }) {
           and reuses it instead of building again.
         </div>
       )}
+      {run.privateBuild && (
+        <div className="notice">
+          <strong>Private area build.</strong> This run changes FIMbox terrain settings, so it builds its own terrain
+          instead of reusing the shared build for {area.name}. The shared build is left untouched.
+        </div>
+      )}
       {run.status === 'failed' && (
         <div className="notice notice-error">
           <div><strong>This run failed.</strong> {run.error}</div>

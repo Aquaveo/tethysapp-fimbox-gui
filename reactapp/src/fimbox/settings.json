@@ -1,0 +1,283 @@
+{
+  "fimboxVersion": "0.1.14",
+  "fimboxCommit": "ff92c49",
+  "groups": [
+    {
+      "stage": "terrain",
+      "label": "Terrain: HAND and rating curves",
+      "class": "CreateHAND",
+      "module": "fimbox/preprocessing/calculate_branch/create_hand.py",
+      "fields": [
+        {
+          "name": "cost_distance_tolerance",
+          "type": "float",
+          "default": 50.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "lateral_elevation_threshold",
+          "type": "int",
+          "default": 10,
+          "annotation": "int",
+          "help": ""
+        },
+        {
+          "name": "max_split_distance_m",
+          "type": "float",
+          "default": 1500.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "slope_min",
+          "type": "float",
+          "default": 0.0001,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "lakes_buffer_dist_m",
+          "type": "float",
+          "default": 100.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "mannings_n",
+          "type": "float",
+          "default": 0.06,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "stage_min_m",
+          "type": "float",
+          "default": 0.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "stage_interval_m",
+          "type": "float",
+          "default": 0.3048,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "stage_max_m",
+          "type": "float",
+          "default": 25.2984,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "min_catchment_area",
+          "type": "float",
+          "default": 0.25,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "min_stream_length",
+          "type": "float",
+          "default": 0.5,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "crosswalk_max_distance_m",
+          "type": "float",
+          "default": 100.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "src_slope_source",
+          "type": "str",
+          "default": "dem",
+          "annotation": "str",
+          "help": "SRC slope source for the crosswalk's rating-curve build: \"dem\" (default) \u2014 DEM rise/run slope computed into src_base \"hfab\"          \u2014 hydrofabric native slope, else DEM fallback"
+        }
+      ]
+    },
+    {
+      "stage": "terrain",
+      "label": "Terrain: DEM conditioning",
+      "class": "BranchZero",
+      "module": "fimbox/preprocessing/calculate_branch/calculate_branchzero.py",
+      "fields": [
+        {
+          "name": "agree_buffer_m",
+          "type": "float",
+          "default": 15.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "agree_smooth_drop",
+          "type": "float",
+          "default": 10.0,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "agree_sharp_drop",
+          "type": "float",
+          "default": 1000.0,
+          "annotation": "float",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "stage": "calibration",
+      "label": "Calibration",
+      "class": "CalibrationConfig",
+      "module": "fimbox/preprocessing/calibrate_ratingcurve/pipeline.py",
+      "fields": [
+        {
+          "name": "iris_sword_slope",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": "All on: this is the full pipeline. Pass False to unplug an individual step. Layer the IRIS-SWORD reach slopes over the crosswalk's DEM rise/run baseline, on order >= 4 reaches the table covers. False leaves the baseline alone."
+        },
+        {
+          "name": "thalweg_notches_adjustment",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "longitudinal_filter",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "bathymetry_adjust",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "src_bankfull_toggle",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "src_subdiv_toggle",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "nonmonotonic_src_adjustment",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "src_adjust_usgs",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "src_adjust_ras2fim",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "src_adjust_spatial",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "manual_calb_toggle",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "ai_strm_order",
+          "type": "int",
+          "default": 4,
+          "annotation": "int",
+          "help": ""
+        },
+        {
+          "name": "default_channel_n",
+          "type": "float",
+          "default": 0.06,
+          "annotation": "float",
+          "help": "Default Manning's n used by the subdivision step when a feature_id is absent from vmann_input_file."
+        },
+        {
+          "name": "default_overbank_n",
+          "type": "float",
+          "default": 0.12,
+          "annotation": "float",
+          "help": ""
+        },
+        {
+          "name": "nonmonotonic_stream_order_min",
+          "type": "int",
+          "default": 4,
+          "annotation": "int",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "stage": "floodmap",
+      "label": "Flood map",
+      "class": "FimGenerator",
+      "module": "fimbox/fimgeneration/pipeline.py",
+      "fields": [
+        {
+          "name": "mosaic",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": "Whether to mosaic per-branch outputs into AOI-level rasters at the end. Default True."
+        },
+        {
+          "name": "min_depth_m",
+          "type": "float",
+          "default": 0.03,
+          "annotation": "float",
+          "help": "Tunable forwarded to Inundator."
+        },
+        {
+          "name": "drop_lakes",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": ""
+        },
+        {
+          "name": "int16_mode",
+          "type": "bool",
+          "default": true,
+          "annotation": "bool",
+          "help": "When True, depth rasters are written as int16 millimetres instead of float32 metres. Halves the disk footprint."
+        }
+      ]
+    }
+  ]
+}

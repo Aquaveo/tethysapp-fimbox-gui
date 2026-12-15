@@ -24,6 +24,8 @@ export interface RunOptions {
   outputs: { extent: boolean; depth: boolean };
   manningsN: number;
   femaComparison: boolean;
+  /** Advanced overrides of FIMbox settings, keyed "Class.field"; defaults are left out. */
+  advanced: Record<string, boolean | number | string>;
 }
 
 export interface NewRunRequest {
@@ -32,6 +34,8 @@ export interface NewRunRequest {
   /** ISO date-time of the flow to map, e.g. the hydrograph peak. */
   datetime: string;
   options: RunOptions;
+  /** Custom terrain settings: the run builds its own, unshared area build (§6.1). */
+  privateBuild?: boolean;
 }
 
 /** Run states from the lifecycle in design plan §7. */
