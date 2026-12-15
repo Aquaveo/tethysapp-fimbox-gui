@@ -1,7 +1,7 @@
 # FIMbox Web — Developer's Guide
 
-**Status as of:** 2026-12-15 · **Applies to:** end of the design phase: a
-clickable front-end demo exists; the back end and workers don't yet
+**Status as of:** 2026-12-15 · **Applies to:** start of Phase 1: a clickable
+front-end demo runs as a Tethys app; the API, jobs and workers don't exist yet
 
 This guide is for the developer who picks up this project. It explains where
 things stand, what you need to know before you start, and why the project
@@ -99,8 +99,8 @@ stakeholders and is the starting point for the Phase 1 front end.
 | Front-end demo: home and run list, 3-step New run wizard, live progress, results map, downloads of a run report | Done, simulated back end | `reactapp/` ([§7.2](#72-the-front-end-demo)) |
 | Advanced settings panel built from FIMbox's real settings (35 fields from four config classes, FIMbox 0.1.14) | Done; the export runs by hand for now | `scripts/export_fimbox_settings.py`, `reactapp/src/fimbox/` ([§7.4](#74-fimbox-settings-export)) |
 | Tests: front-end unit tests (Vitest), exporter tests (pytest) | Done for what exists | `reactapp/src/__tests__/`, `tests/` |
-| Tethys app package (`app.py`, `install.yml`, controllers, models) | Not started; only static images so far | `tethysapp/fimbox_gui/public/images/` |
-| CI | Not set up | [§10.1](#101-tests-and-checks) |
+| Tethys app package: installs with `tethys install` and serves the demo at `/apps/fimbox-gui/`, sign-in required | Done (no settings, models or API yet) | `tethysapp/fimbox_gui/`, `install.yml`, `pyproject.toml` ([§5.3](#53-the-full-stack)) |
+| CI (GitHub Actions): the five checks in §10.1 | Done | `.github/workflows/ci.yml` |
 | Open decisions answered by the client | Not yet | [§2.3](#23-open-decisions) |
 | Phase 0 benchmark | Not started | [design plan §11](design-plan.md#11-phased-plan) |
 | Phase 1 prototype (back end, front end, workers) | Not started | — |
@@ -112,7 +112,7 @@ From [design plan §11](design-plan.md#11-phased-plan):
 | Phase | Goal | State |
 |-------|------|-------|
 | 0 — Benchmark | Measure time, memory, disk and cost per area build and per event run on 2–3 watersheds | **Next.** Waiting on decision D |
-| 1 — Internal prototype | Pick area → run → see map → download, for internal users | Front end started (the demo); back end and workers not started |
+| 1 — Internal prototype | Pick area → run → see map → download, for internal users | Started: front-end demo, Tethys app skeleton and CI (steps 1–2 of §8.3). API, jobs and workers not started |
 | 2 — Client pilot | Accounts, quotas, notifications, admin dashboard | Not started |
 | 3 — General availability | Open to all intended users | Not started |
 
@@ -345,9 +345,10 @@ in the same commit.
 
 ## 5. Setting up a development environment
 
-Two levels: the demo front end and the settings exporter run today with
-nothing but Node and Python. The full stack (Tethys, PostGIS, GeoServer, Dask,
-a FIMbox worker) is *planned*; §5.3 gives the steps, adapted from FIMsim GUI,
+Two levels: the demo front end and the settings exporter run with nothing but
+Node and Python. The app also installs into a Tethys portal and serves the
+same demo there (§5.3). The rest of the stack (PostGIS, GeoServer, Dask, a
+FIMbox worker) is *planned*; §5.3 gives the steps, adapted from FIMsim GUI,
 which runs the same stack.
 
 Developed on WSL2 (Ubuntu). Anything Linux-like works.
@@ -396,11 +397,14 @@ The exporter never imports FIMbox, so you don't need FIMbox's dependencies to
 run it. Commit the regenerated `settings.json` together with the FIMbox
 version bump that caused it ([§10.3](#103-pinning-and-upgrading-fimbox-and-tethys)).
 
-### 5.3 The full stack *(planned)*
+### 5.3 The full stack
 
-Not possible yet: the Tethys app package doesn't exist. When it does, follow
-FIMsim GUI's setup, which this app copies (its `docs/DEVELOPER_GUIDE.md` §3 and
-`docs/dev-jobs.md`):
+Steps 1 and 4 work today: with a Tethys portal set up, `tethys install -d`
+installs the app and builds the front end, and the demo runs at
+`http://localhost:8000/apps/fimbox-gui/` after `tethys manage start` (sign in
+first). The app has no settings yet, so the other steps are *planned*. They
+follow FIMsim GUI's setup, which this app copies (its `docs/DEVELOPER_GUIDE.md`
+§3 and `docs/dev-jobs.md`):
 
 1. **Conda env with Tethys 4.** `conda create -n tethys -c conda-forge tethys-platform`,
    then `tethys gen portal_config` and `tethys db configure`.
@@ -409,8 +413,10 @@ FIMsim GUI's setup, which this app copies (its `docs/DEVELOPER_GUIDE.md` §3 and
    database and spatial dataset service in the Tethys admin pages.
 3. **Object storage.** MinIO in Docker for local work, as FIMsim GUI does
    (django-storages with S3 settings; local folders also work).
-4. **Install the app.** `pip install -e .` and `tethys install -d` from the
-   repo root.
+4. **Install the app.** `tethys install -d` from the repo root (`-q` skips
+   the questions). It installs the package in editable mode and runs
+   `scripts/build_frontend.sh` (`npm ci` and `npm run build`). After front-end
+   changes, run `npm --prefix reactapp run build` again and reload.
 5. **Dask.** Register a scheduler and link it to the app:
    ```bash
    tethys schedulers create-dask -n dask_local -e tcp://127.0.0.1:8786 -t 3600 -b 5 -d 127.0.0.1:8787
@@ -421,8 +427,9 @@ FIMsim GUI's setup, which this app copies (its `docs/DEVELOPER_GUIDE.md` §3 and
    ([§7.3](#73-the-planned-back-end)), never in the `tethys` env. For a first
    local test, a separate conda or `uv` env with FIMbox installed, running a
    `dask worker` that connects to the same scheduler, does the same job.
-7. **Front end against the real API.** `npm --prefix reactapp run build`, then
-   `tethys manage start` and open `http://localhost:8000/apps/fimbox-gui/`.
+7. **Front end against the real API** *(planned)*: once the API exists,
+   swap the mock store for it (§7.2), rebuild, and use the app through the
+   portal.
 
 Port 8786 is also used by the FIMsim and FIMeval clusters. Run one at a time,
 or give this one another port.
@@ -455,15 +462,21 @@ tethysapp-fimbox-gui/
 │       ├── styles/theme.css    FIM-family colours and fonts (from FIMsim GUI)
 │       └── __tests__/          Vitest unit tests
 ├── scripts/
+│   ├── build_frontend.sh       npm ci + build; run by `tethys install`
 │   └── export_fimbox_settings.py   FIMbox settings → settings.json
-├── tests/                      pytest tests for scripts/
-└── tethysapp/fimbox_gui/public/images/   portal header, footer, partner logos
+├── tests/                      pytest: the exporter, and URL wiring between app, router and Vite
+├── .github/workflows/ci.yml    CI: the checks in §10.1
+├── install.yml, pyproject.toml Tethys install file and Python packaging
+└── tethysapp/fimbox_gui/       the Tethys app
+    ├── app.py                  App class: name, root_url fimbox-gui, catch-all
+    ├── controllers.py          home: serves the React app for every sub-path
+    ├── templates/fimbox_gui/index.html   page that loads the built bundle
+    └── public/                 images/ (portal chrome, icon), frontend/ (built, git-ignored)
 ```
 
-*Planned:* the Tethys app package goes in `tethysapp/fimbox_gui/` (`app.py`,
-`controllers.py`, `models.py`, `jobs.py`, `templates/`, `tests/`) with
-`install.yml` and `pyproject.toml` at the repo root, as in FIMsim GUI. The
-worker image's `Dockerfile` would sit in a top-level `worker/` folder.
+*Planned:* `models.py`, `jobs.py`, the API in `controllers.py` and backend
+`tests/` inside `tethysapp/fimbox_gui/`, as in FIMsim GUI. The worker image's
+`Dockerfile` would sit in a top-level `worker/` folder.
 
 ### 6.2 Conventions
 
@@ -655,12 +668,10 @@ to size workers and back any request to CIROH.
 
 Each step should end with something that runs.
 
-1. **Tethys app skeleton** copied from FIMsim GUI: `app.py`, `install.yml`,
+1. ~~**Tethys app skeleton**~~ *(done)*: `app.py`, `install.yml`,
    `pyproject.toml`, catch-all controller serving the built React app. The
-   demo should then load at `/apps/fimbox-gui/` with the mock store still in
-   place.
-2. **CI**: front-end lint, tests and build; flake8 and pytest (FIMsim GUI's
-   `.github/workflows/ci.yml` as the template).
+   demo loads at `/apps/fimbox-gui/` with the mock store still in place.
+2. ~~**CI**~~ *(done)*: front-end lint, tests and build; flake8 and pytest.
 3. **Models and the HUC8 catalog**: `Area`, `AreaBuild`, `Run`; load HUC8
    outlines for the agreed areas into PostGIS.
 4. **Read-only API** for areas and runs, and a `FimboxApi` implementation that
@@ -751,7 +762,7 @@ Open as of this writing:
 | Python lint | `flake8` (repo root) | Everything Python, including `scripts/` and `tests/` |
 | Python tests | `python -m pytest tests` | The settings exporter |
 
-Run all five before pushing. There is no CI yet; adding it is Phase 1 step 2.
+Run all five before pushing. CI (`.github/workflows/ci.yml`) runs the same five on every pull request and every push to `main`.
 
 Testing approach for the back end *(planned)*:
 
@@ -801,6 +812,13 @@ write them here when you have them.
   "API KEY REQUIRED" with HTTP 200, so a status check doesn't catch it. The
   demo uses Esri tiles, as FIMsim GUI does. Look at the map, not only the
   network tab.
+- **Deep links get a trailing slash.** Django redirects
+  `/apps/fimbox-gui/runs/41` to `/runs/41/` (301) before the catch-all serves
+  the React app. React Router accepts both, so don't "fix" it in Django; just
+  expect the 301 when testing with `curl`.
+- **Front-end changes need a rebuild to show up in Tethys.** The portal serves
+  the built bundle from `public/frontend/`, not the Vite dev server. Run
+  `npm --prefix reactapp run build` and hard-refresh.
 - **USGS WBD service.** It allows browser requests (CORS) but can be slow or
   down. `lib/wbd.ts` times out after 8 s and falls back to the watershed's
   bounding box.

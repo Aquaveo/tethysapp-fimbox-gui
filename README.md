@@ -18,9 +18,10 @@ the same area only fetch streamflow and generate the map.
 
 ## Status
 
-End of the design phase. A clickable front-end demo runs in `reactapp/`; its
-back end is simulated in the browser, so its flood maps and flows are made up.
-The Tethys back end and FIMbox workers are not built yet.
+Start of Phase 1. A clickable front-end demo runs in `reactapp/`, on its own
+or as a Tethys app (`tethys install -d`, then `/apps/fimbox-gui/`). Its back
+end is simulated in the browser, so its flood maps and flows are made up. The
+Tethys API and FIMbox workers are not built yet.
 
 Try the demo (Node.js 20 or later):
 
