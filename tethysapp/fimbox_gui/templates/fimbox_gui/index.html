@@ -1,0 +1,19 @@
+{% load static tethys %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ tethys_app.name }}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static tethys_app|public:'images/fimbox-icon.svg' %}">
+    {# Built by scripts/build_frontend.sh (npm run build in reactapp/). #}
+    <link rel="stylesheet" href="{% static tethys_app|public:'frontend/main.css' %}">
+  </head>
+  <body style="margin: 0;">
+    {# The React app reads these for "Signed in as" and "Sign out" (AppShell.tsx). #}
+    <div id="root"
+         data-username="{{ request.user.username }}"
+         data-logout-url="{% url 'accounts:logout' %}"></div>
+    <script type="module" src="{% static tethys_app|public:'frontend/main.js' %}"></script>
+  </body>
+</html>

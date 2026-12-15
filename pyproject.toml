@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=45", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tethysapp-fimbox_gui"
+description = "Web app GUI for FIMbox: HAND flood inundation maps in the browser"
+license = {text = "GPL-3.0-only"}
+keywords = ["FIM", "flood inundation mapping", "HAND", "FIMbox", "Tethys"]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Hydrology",
+]
+# FIMbox itself is never a dependency: it runs in separate worker containers
+# (developer guide §4.4).
+dependencies = []
+dynamic = ["version"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tethysapp*"]
+
+[tool.setuptools.package-data]
+"tethysapp.fimbox_gui" = [
+    "templates/**/*",
+    "public/**/*",
+]

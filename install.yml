@@ -1,0 +1,19 @@
+# Read by `tethys install`. Same layout as FIMsim GUI's install.yml.
+version: 1.1
+tethys_version: ">=4.0.0"
+# The app package name, without the "tethysapp-" prefix used in pyproject.toml.
+name: fimbox_gui
+
+requirements:
+  skip: false
+  conda:
+    channels:
+      - conda-forge
+    packages:
+      - nodejs
+  # FIMbox is not installed here: it runs in its own worker containers.
+  pip:
+  npm:
+
+post:
+  - scripts/build_frontend.sh

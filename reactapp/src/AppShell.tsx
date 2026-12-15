@@ -8,6 +8,12 @@ import { useFimbox } from './api/client';
 import { FLOW_SOURCE_LABEL } from './sim/catalog';
 import './AppShell.css';
 
+/** Set by the Tethys page (templates/fimbox_gui/index.html); absent in the Vite dev server. */
+const portalUser = (() => {
+  const data = document.getElementById('root')?.dataset;
+  return data?.username ? { name: data.username, logoutUrl: data.logoutUrl } : undefined;
+})();
+
 export default function AppShell() {
   const { runs, areas } = useFimbox();
   const areaName = (huc8: string) => areas.find((a) => a.huc8 === huc8)?.name ?? huc8;
@@ -43,8 +49,17 @@ export default function AppShell() {
             ))}
           </div>
           <div className="wk-nav-foot">
-            Signed in as <strong>demo-user</strong> via HydroShare
-            <span className="wk-nav-signout">(demo, no real sign-in)</span>
+            {portalUser ? (
+              <>
+                Signed in as <strong>{portalUser.name}</strong>
+                {portalUser.logoutUrl && <a className="wk-nav-signout" href={portalUser.logoutUrl}>Sign out</a>}
+              </>
+            ) : (
+              <>
+                Signed in as <strong>demo-user</strong> via HydroShare
+                <span className="wk-nav-signout">(demo, no real sign-in)</span>
+              </>
+            )}
           </div>
         </nav>
         <main className="wk-detail">
