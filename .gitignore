@@ -251,6 +251,8 @@ pnpm-debug.log*
 # Built React/Next.js bundle copied into the app (rebuilt on deploy)
 tethysapp/fimbox_gui/public/frontend/*
 !tethysapp/fimbox_gui/public/frontend/.gitkeep
+# A real FIMbox run exported for the demo (scripts/export_real_run.py)
+/reactapp/public/real-run/
 # App and user workspaces hold run data (AOI folders, results)
 tethysapp/fimbox_gui/workspaces/
 # Local FIMbox/AOI scratch folders
