@@ -3,14 +3,25 @@
 // exposes it through the FimboxApi interface. A page refresh resets the demo.
 import type { FimboxApi, Snapshot } from '../api/client';
 import type { NewRunRequest } from '../api/types';
+import type { Feature } from 'geojson';
 import { areaOutline } from '../lib/wbd';
+import type { RealRun } from '../lib/realRun';
 import { retry, startRun, step, type SimState } from './engine';
-import { seedState } from './seed';
+import { addRealRun, seedState } from './seed';
 
 const TICK_MS = 250;
 
-export function createMockApi(clock: () => number = Date.now): FimboxApi {
+/**
+ * @param realRun the exported real FIMbox run, if any (lib/realRun.ts); when it
+ *   resolves to a run, the run and its area join the demo.
+ */
+export function createMockApi(
+  clock: () => number = Date.now,
+  realRun: Promise<RealRun | null> = Promise.resolve(null),
+): FimboxApi {
   let state: SimState = seedState(clock());
+  // Outlines that come with a run instead of from the USGS service.
+  const knownOutlines: Record<string, Feature> = {};
   let snapshot: Snapshot = toSnapshot(state);
   const listeners = new Set<() => void>();
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -29,6 +40,12 @@ export function createMockApi(clock: () => number = Date.now): FimboxApi {
   function ensureTicking() {
     if (timer === undefined) timer = setInterval(() => commit(step(state, clock())), TICK_MS);
   }
+
+  void realRun.then((real) => {
+    if (!real) return;
+    knownOutlines[real.area.huc8] = real.outline;
+    commit(addRealRun(state, real, clock()));
+  });
 
   return {
     getSnapshot: () => snapshot,
@@ -54,7 +71,7 @@ export function createMockApi(clock: () => number = Date.now): FimboxApi {
     areaGeometry(huc8: string) {
       const area = state.areas[huc8];
       if (!area) return Promise.reject(new Error(`Unknown HUC8 ${huc8}`));
-      return areaOutline(area);
+      return knownOutlines[huc8] ? Promise.resolve(knownOutlines[huc8]) : areaOutline(area);
     },
   };
 }

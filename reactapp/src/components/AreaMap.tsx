@@ -1,7 +1,8 @@
 // reactapp/src/components/AreaMap.tsx — MapLibre map of HUC8 watersheds
 // coloured by area-build status (design plan §6.1), optionally with a run's
-// flood depth bands and stream. Phase 1 swaps the synthetic flood for the WMS
-// layers GeoServer publishes; the outline/status logic stays.
+// flood depth bands and stream. A run with real FIMbox output passes its depth
+// picture and streams instead (floodImage, streams). Phase 1 swaps both for the
+// WMS layers GeoServer publishes; the outline/status logic stays.
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
@@ -52,6 +53,10 @@ interface Props {
   /** Watershed to zoom to; otherwise the map frames every area. */
   focus?: string;
   flood?: SyntheticFlood | null;
+  /** Real FIMbox depth as a picture, drawn instead of `flood`'s corridors. */
+  floodImage?: { url: string; coordinates: [number, number][] };
+  /** Real stream network; overrides `flood`'s synthetic river. */
+  streams?: FeatureCollection;
   floodOpacity?: number;
   showDepth?: boolean;
   showStream?: boolean;
@@ -66,7 +71,8 @@ function unionBbox(areas: Area[]): [number, number, number, number] {
 }
 
 export default function AreaMap({
-  areas, selected, onSelect, focus, flood, floodOpacity = 0.8, showDepth = true, showStream = true, className,
+  areas, selected, onSelect, focus, flood, floodImage, streams, floodOpacity = 0.8, showDepth = true, showStream = true,
+  className,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -200,9 +206,36 @@ export default function AreaMap({
     const map = mapRef.current;
     if (!ready || !map) return;
     map.getSource<GeoJSONSource>('flood')?.setData(flood && showDepth ? flood.depth : EMPTY);
-    map.getSource<GeoJSONSource>('stream')?.setData(flood && showStream ? flood.stream : EMPTY);
+    const stream = streams ?? flood?.stream;
+    map.getSource<GeoJSONSource>('stream')?.setData(stream && showStream ? stream : EMPTY);
     map.setPaintProperty('flood-fill', 'line-opacity', floodOpacity);
-  }, [ready, flood, showDepth, showStream, floodOpacity]);
+  }, [ready, flood, streams, showDepth, showStream, floodOpacity]);
+
+  // ── Real flood picture (an image source can't change its URL, so re-add it) ──
+  const imageKey = floodImage ? `${floodImage.url}|${floodImage.coordinates.join(';')}` : '';
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !imageKey) return;
+    const [url, corners] = imageKey.split('|');
+    const coordinates = corners.split(';').map((c) => c.split(',').map(Number)) as
+      [[number, number], [number, number], [number, number], [number, number]];
+    map.addSource('flood-image', { type: 'image', url, coordinates });
+    map.addLayer(
+      { id: 'flood-image', type: 'raster', source: 'flood-image', paint: { 'raster-resampling': 'nearest' } },
+      'area-line', // above the streams: real flooding follows them and would be hidden
+    );
+    return () => {
+      if (mapRef.current !== map) return; // the whole map was removed
+      map.removeLayer('flood-image');
+      map.removeSource('flood-image');
+    };
+  }, [ready, imageKey]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map?.getLayer('flood-image')) return;
+    map.setPaintProperty('flood-image', 'raster-opacity', floodOpacity);
+    map.setLayoutProperty('flood-image', 'visibility', showDepth ? 'visible' : 'none');
+  }, [ready, imageKey, floodOpacity, showDepth]);
 
   // ── Frame the focus area, or all areas ──
   const focusArea = areas.find((a) => a.huc8 === focus);
@@ -212,7 +245,7 @@ export default function AreaMap({
     const map = mapRef.current;
     if (!ready || !map || !frameKey) return;
     const [w, s, e, n] = frameKey.split(',').map(Number);
-    map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 600, maxZoom: 10 });
+    map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 600, maxZoom: 14 });
   }, [ready, frameKey]);
 
   // ── Basemap toggle ──

@@ -101,13 +101,15 @@ function Results({ run, area }: { run: Run; area: Area }) {
     });
     return () => { cancelled = true; };
   }, [area.huc8]);
+  // A run with real FIMbox output shows it; every other run gets the made-up flood.
+  const real = run.result;
   const flood = useMemo(
-    () => syntheticFlood(area, `${run.id}|${run.datetime}`, 0.7 + (run.stats?.floodedKm2 ?? 50) / area.areaKm2 * 10, outline),
-    [area, run.id, run.datetime, run.stats?.floodedKm2, outline],
+    () => real ? null : syntheticFlood(area, `${run.id}|${run.datetime}`, 0.7 + (run.stats?.floodedKm2 ?? 50) / area.areaKm2 * 10, outline),
+    [real, area, run.id, run.datetime, run.stats?.floodedKm2, outline],
   );
   const flows = useMemo(
-    () => syntheticHydrograph(area.huc8, run.datetime.slice(0, 10), area.areaKm2),
-    [area.huc8, area.areaKm2, run.datetime],
+    () => real ? real.flows : syntheticHydrograph(area.huc8, run.datetime.slice(0, 10), area.areaKm2),
+    [real, area.huc8, area.areaKm2, run.datetime],
   );
 
   function downloadReport() {
@@ -117,9 +119,13 @@ function Results({ run, area }: { run: Run; area: Area }) {
       flow: { source: FLOW_SOURCE_LABEL[run.source], datetime: run.datetime },
       options: run.options,
       stats: run.stats,
-      versions: { fimbox: '0.1.14 (pinned per deployment)', app: 'demo' },
-      dataSources: ['USGS 3DEP', 'NHDPlus', FLOW_SOURCE_LABEL[run.source], 'FEMA NFHL'],
-      note: 'Demo report: values are simulated.',
+      versions: { fimbox: real ? real.fimboxVersion : '0.1.14 (pinned per deployment)', app: 'demo' },
+      dataSources: real
+        ? ['USGS 3DEP', 'NWM hydrofabric', FLOW_SOURCE_LABEL[run.source]]
+        : ['USGS 3DEP', 'NHDPlus', FLOW_SOURCE_LABEL[run.source], 'FEMA NFHL'],
+      note: real
+        ? `Real FIMbox output; flow is the peak on NWM reach ${real.reach}.`
+        : 'Demo report: values are simulated.',
     };
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -136,12 +142,22 @@ function Results({ run, area }: { run: Run; area: Area }) {
           areas={[area]}
           focus={area.huc8}
           flood={flood}
+          floodImage={real?.floodImage}
+          streams={real?.streams}
           floodOpacity={opacity}
           showDepth={showDepth}
           showStream={showStream}
           className="map-results"
         />
-        <p className="muted small">Click the flood to see the depth there. The flood layer is simulated for the demo; Phase 1 shows FIMbox’s rasters from GeoServer.</p>
+        {real ? (
+          <p className="muted small">
+            <strong>Real FIMbox {real.fimboxVersion} output</strong>: flood depth for the National Water Model’s peak flow
+            on reach {real.reach}, at 10 m. It is shown as a picture for now, so clicking doesn’t give the depth;
+            Phase 1 serves FIMbox’s rasters from GeoServer.
+          </p>
+        ) : (
+          <p className="muted small">Click the flood to see the depth there. The flood layer is simulated for the demo; Phase 1 shows FIMbox’s rasters from GeoServer.</p>
+        )}
       </section>
       <aside className="results-side">
         <section className="card">
@@ -168,7 +184,13 @@ function Results({ run, area }: { run: Run; area: Area }) {
         <section className="card">
           <h3 className="h3">Download</h3>
           <div className="downloads">
-            {['Flood extent (GeoTIFF)', 'Flood depth (GeoTIFF)', 'Streams (GeoPackage)', 'Everything (zip)'].map((d) => (
+            {real && (
+              <>
+                <a className="button-secondary small" href={real.downloads.extent} download={`fimbox-run-${run.id}-extent.tif`}>Flood extent (GeoTIFF)</a>
+                <a className="button-secondary small" href={real.downloads.depth} download={`fimbox-run-${run.id}-depth-mm.tif`}>Flood depth, mm (GeoTIFF)</a>
+              </>
+            )}
+            {[...(real ? [] : ['Flood extent (GeoTIFF)', 'Flood depth (GeoTIFF)']), 'Streams (GeoPackage)', 'Everything (zip)'].map((d) => (
               <button key={d} type="button" className="button-secondary small" disabled title="Available once runs are real (Phase 1)">{d}</button>
             ))}
             <button type="button" className="button-secondary small" onClick={downloadReport}>Run report (JSON)</button>
@@ -199,7 +221,7 @@ export default function RunPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">Run #{run.id}</div>
+          <div className="eyebrow">Run #{run.id}{run.result && ' · real FIMbox output'}</div>
           <h2 className="h2">{area.name} · {FLOW_SOURCE_LABEL[run.source]} · {run.datetime.replace('T', ' ')}</h2>
         </div>
         <StatusChip status={run.status} />

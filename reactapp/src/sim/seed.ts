@@ -5,6 +5,7 @@
 import type { Area, Run } from '../api/types';
 import { DEFAULT_OPTIONS, STAGES } from './catalog';
 import type { SimState } from './engine';
+import type { RealRun } from '../lib/realRun';
 
 export const DEMO_AREAS: Area[] = [
   {
@@ -39,6 +40,33 @@ function pastRun(partial: Partial<Run> & Pick<Run, 'id' | 'huc8' | 'source' | 'd
     log: [],
     ...partial,
   };
+}
+
+/** Id of the run that shows real FIMbox output (between the seeded ones). */
+export const REAL_RUN_ID = 42;
+
+/**
+ * Add the exported real FIMbox run (lib/realRun.ts) as a ready area and a
+ * finished run. Pure: returns a new state.
+ */
+export function addRealRun(state: SimState, real: RealRun, now: number): SimState {
+  const createdAt = now - 20 * 60 * MIN;
+  const run = pastRun({
+    id: REAL_RUN_ID, huc8: real.area.huc8, source: 'nwm_retro', datetime: real.peakTime,
+    status: 'succeeded', createdAt, finishedAt: createdAt + 4 * MIN,
+    stats: real.stats, result: real.result,
+  });
+  run.stages = run.stages.map((s) => ({ ...s, state: 'done' }));
+  run.log = [
+    { at: createdAt, text: `Run #${REAL_RUN_ID}: real FIMbox ${real.result.fimboxVersion} run for ${real.area.name}` },
+    { at: createdAt, text: 'All stages ran on a CPU-only machine (see docs/phase0-benchmark.md)' },
+    { at: run.finishedAt!, text: `Mapped the NWM retrospective peak on reach ${real.result.reach}` },
+  ];
+  // Slot it in by date without reordering the other runs.
+  const runs = state.runs.filter((r) => r.id !== REAL_RUN_ID);
+  const at = runs.findIndex((r) => r.createdAt < createdAt);
+  runs.splice(at === -1 ? runs.length : at, 0, run);
+  return { ...state, areas: { ...state.areas, [real.area.huc8]: real.area }, runs };
 }
 
 export function seedState(now: number): SimState {

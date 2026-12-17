@@ -1,7 +1,9 @@
 # FIMbox Web — Developer's Guide
 
-**Status as of:** 2026-12-15 · **Applies to:** start of Phase 1: a clickable
-front-end demo runs as a Tethys app; the API, jobs and workers don't exist yet
+**Status as of:** 2026-12-17 · **Applies to:** start of Phase 1: a clickable
+front-end demo runs as a Tethys app, FIMbox has run end to end on a small
+area, and the demo can show that run's real map; the API, jobs and workers
+don't exist yet
 
 This guide is for the developer who picks up this project. It explains where
 things stand, what you need to know before you start, and why the project
@@ -88,8 +90,10 @@ and click through a run. It is the quickest way to see what the plan means.
 The design is done, and a **clickable front-end demo** exists. The demo
 behaves like the planned app, but everything behind it is simulated in the
 browser: no Tethys back end, no workers, no FIMbox runs. Its flood maps and
-flows are made up and say so on screen. It has been used to show the design to
-stakeholders and is the starting point for the Phase 1 front end.
+flows are made up and say so on screen. The one exception is run #42, which
+shows a real FIMbox run exported by hand (§5.4). The demo has been used to
+show the design to stakeholders and is the starting point for the Phase 1
+front end.
 
 | Area | State | Where |
 |------|-------|-------|
@@ -101,8 +105,9 @@ stakeholders and is the starting point for the Phase 1 front end.
 | Tests: front-end unit tests (Vitest), exporter tests (pytest) | Done for what exists | `reactapp/src/__tests__/`, `tests/` |
 | Tethys app package: installs with `tethys install` and serves the demo at `/apps/fimbox-gui/`, sign-in required | Done (no settings, models or API yet) | `tethysapp/fimbox_gui/`, `install.yml`, `pyproject.toml` ([§5.3](#53-the-full-stack)) |
 | CI (GitHub Actions): the five checks in §10.1 | Done | `.github/workflows/ci.yml` |
+| Real FIMbox output in the demo: run #42 shows a real depth map, streams, hourly flows and GeoTIFF downloads | Done for one exported run; the export is by hand and the bundle stays out of git | `scripts/export_real_run.py`, `reactapp/src/lib/realRun.ts` ([§5.4](#54-run-fimbox-locally), [§7.2](#72-the-front-end-demo)) |
 | Open decisions answered by the client | Not yet | [§2.3](#23-open-decisions) |
-| Phase 0 benchmark | Not started | [design plan §11](design-plan.md#11-phased-plan) |
+| Phase 0 benchmark | Started: FIMbox ran end to end on its small test area (2026-12-16), outside the app. HUC8 runs still to do | [phase0-benchmark.md](phase0-benchmark.md), `scripts/run_fimbox_benchmark.py` ([§5.4](#54-run-fimbox-locally)) |
 | Phase 1 prototype (back end, front end, workers) | Not started | — |
 
 ### 2.2 Phases at a glance
@@ -111,7 +116,7 @@ From [design plan §11](design-plan.md#11-phased-plan):
 
 | Phase | Goal | State |
 |-------|------|-------|
-| 0 — Benchmark | Measure time, memory, disk and cost per area build and per event run on 2–3 watersheds | **Next.** Waiting on decision D |
+| 0 — Benchmark | Measure time, memory, disk and cost per area build and per event run on 2–3 watersheds | **Started.** One small run on FIMbox's own test area ([phase0-benchmark.md](phase0-benchmark.md)); the HUC8 runs wait on decision D |
 | 1 — Internal prototype | Pick area → run → see map → download, for internal users | Started: front-end demo, Tethys app skeleton and CI (steps 1–2 of §8.3). API, jobs and workers not started |
 | 2 — Client pilot | Accounts, quotas, notifications, admin dashboard | Not started |
 | 3 — General availability | Open to all intended users | Not started |
@@ -346,7 +351,7 @@ in the same commit.
 ## 5. Setting up a development environment
 
 Two levels: the demo front end and the settings exporter run with nothing but
-Node and Python. The app also installs into a Tethys portal and serves the
+Node and Python. FIMbox itself runs by hand in its own env (§5.4). The app also installs into a Tethys portal and serves the
 same demo there (§5.3). The rest of the stack (PostGIS, GeoServer, Dask, a
 FIMbox worker) is *planned*; §5.3 gives the steps, adapted from FIMsim GUI,
 which runs the same stack.
@@ -434,6 +439,40 @@ follow FIMsim GUI's setup, which this app copies (its `docs/DEVELOPER_GUIDE.md`
 Port 8786 is also used by the FIMsim and FIMeval clusters. Run one at a time,
 or give this one another port.
 
+### 5.4 Run FIMbox locally
+
+To see real FIMbox output, or to benchmark, run FIMbox by hand in its **own**
+conda env (never `tethys`). A plain `pip install fimbox` fails today; the
+working recipe is in [phase0-benchmark.md §1](phase0-benchmark.md#1-setup).
+In short: install `python-gssapi` from conda-forge first, install FIMbox
+editable from a clone, then reinstall its dependencies from FIMbox's own
+`uv.lock` (`uv export --frozen …`).
+
+Then, in that env:
+
+```bash
+FIMBOX_ROOT=~/src/fimbox python scripts/run_fimbox_benchmark.py \
+    inputs branches hand calibrate streamflow fim
+```
+
+That runs every stage on the FIMbox authors' small test area in about 3
+minutes and writes a flood extent and depth raster under `~/fimbox-runs/`
+(outside git, on purpose). `--help` lists the options.
+
+To show that run in the demo, export it (same env):
+
+```bash
+python scripts/export_real_run.py ~/fimbox-runs/nwm_11239459and2more \
+    --name "Neuse River near Goldsboro" --state NC --huc8 03020202
+```
+
+This writes `reactapp/public/real-run/` (git-ignored): a depth picture in the
+app's three depth classes, the two GeoTIFFs, and `run.json` with the area
+outline, streams, stats and the hourly flows around the peak. Reload the
+page (rebuild first for Tethys) and the demo gains run **#42**, a
+finished run that shows the real map, hydrograph and downloads. Without the
+folder the demo is unchanged, so a fresh checkout still works.
+
 ---
 
 ## 6. Repo layout and conventions
@@ -446,6 +485,7 @@ tethysapp-fimbox-gui/
 ├── docs/
 │   ├── design-plan.md          what we're building
 │   ├── developer-guide.md      this file
+│   ├── phase0-benchmark.md     FIMbox install recipe and measured run times
 │   ├── images/                 mockup PNGs used by the design plan
 │   └── mockups/                mockup HTML, build_mockups.py, render.sh
 ├── reactapp/                   the React + TypeScript front end (Vite)
@@ -457,13 +497,15 @@ tethysapp-fimbox-gui/
 │       ├── sim/                the simulated back end: engine, catalog, seed, mockStore
 │       ├── fimbox/             settings.json (generated) and settings.ts (validation)
 │       ├── components/         AreaMap, Hydrograph, AdvancedSettings, StatusChip
-│       ├── lib/                hydrograph, wbd (USGS outlines), syntheticFlood
+│       ├── lib/                hydrograph, wbd (USGS outlines), syntheticFlood, realRun
 │       ├── pages/              Home, NewRun, RunPage, pages.css
 │       ├── styles/theme.css    FIM-family colours and fonts (from FIMsim GUI)
 │       └── __tests__/          Vitest unit tests
 ├── scripts/
 │   ├── build_frontend.sh       npm ci + build; run by `tethys install`
-│   └── export_fimbox_settings.py   FIMbox settings → settings.json
+│   ├── export_fimbox_settings.py   FIMbox settings → settings.json
+│   ├── export_real_run.py      a finished FIMbox run → the demo's run #42 (§5.4)
+│   └── run_fimbox_benchmark.py     runs FIMbox stage by stage, records time and memory
 ├── tests/                      pytest: the exporter, and URL wiring between app, router and Vite
 ├── .github/workflows/ci.yml    CI: the checks in §10.1
 ├── install.yml, pyproject.toml Tethys install file and Python packaging
@@ -579,6 +621,15 @@ the demo's simulation today.
   clipped to the real watershed outline.
 - **Hydrograph** (`lib/hydrograph.ts`, `components/Hydrograph.tsx`): a
   synthetic, repeatable flow curve per area and date.
+- **One real run, if exported** (`lib/realRun.ts`, `addRealRun` in
+  `sim/seed.ts`): at start-up the mock store fetches `real-run/run.json`
+  (§5.4). If it's there, the area and run #42 join the demo, and
+  `Run.result` carries the real output: the depth picture (a MapLibre image
+  layer, drawn above the streams), real streams, real hourly flows and
+  GeoTIFF downloads. The results page shows `run.result` when present and the
+  synthetic flood otherwise; Phase 1 fills `result` for every run, with
+  GeoServer layers in place of the picture. Clicking the picture doesn't give
+  a depth yet.
 
 ### 7.3 The planned back end
 
@@ -645,6 +696,12 @@ Update the `CLASSES` list.
 Goal: real time, memory and disk numbers for an area build and an event run,
 to size workers and back any request to CIROH.
 
+**Done so far (2026-12-16):** one end-to-end run on FIMbox's small test area
+(9 reaches): area build about 3 minutes, event run about 17 seconds, peak
+memory 4.7 GB in calibration. Setup, script and numbers are in
+[phase0-benchmark.md](phase0-benchmark.md). **Still to do:** the HUC8 runs
+below, which are what sizing actually depends on.
+
 - **Watersheds:** 2–3 HUC8s of different size and terrain. Suggested: the
   demo's *Upper Guadalupe* (12100201, TX, hilly, flash floods), *Lower Iowa*
   (07080209, IA, flat agricultural) and one in Alabama near the FIMbox
@@ -659,9 +716,9 @@ to size workers and back any request to CIROH.
   - data downloaded (stage inputs), and from which services;
   - worker settings used (`n_workers`, threads), and any failures or retries.
   Then an event run with two or three flow sources on the built area.
-- **Where to record it:** a new `docs/phase0-benchmark.md` with the machine,
-  FIMbox version, commands, a table per watershed, and what the numbers mean
-  for sizing. Keep raw logs out of git if they contain anything machine- or
+- **Where to record it:** [phase0-benchmark.md](phase0-benchmark.md) (add
+  a section per watershed): the machine, FIMbox version, commands, a table
+  per watershed, and what the numbers mean for sizing. Keep raw logs out of git if they contain anything machine- or
   account-specific.
 
 ### 8.3 Phase 1 in build order
@@ -747,6 +804,19 @@ Open as of this writing:
   schema) in FIMbox, so it can't drift from the code?
 - **Benchmark areas:** which watersheds should Phase 0 use, and do they have
   reference maps for them?
+- **Install breakages (worth an issue on their repo):** a fresh install of
+  0.1.14 fails in three places (details in
+  [phase0-benchmark.md §1](phase0-benchmark.md#1-setup)):
+  - `gssapi` (FIMbox → fimbench → arcgis) has no wheel on PyPI and needs a C
+    compiler;
+  - `dataretrieval` 1.5 removed `nwis`, which teehr 0.5.0 imports, so all
+    streamflow fails, and FIMbox's error message names a package that doesn't
+    exist;
+  - `xarray` 2026.9 needs zarr 3, but teehr holds zarr at 2.18.
+
+  Would they pin these in `pyproject.toml`? Their `uv.lock` works.
+- **Calibration memory:** is 4.7 GB peak on a 9-reach area expected, and how
+  does it grow with area size?
 
 ---
 
@@ -787,6 +857,9 @@ write them here when you have them.
 
 - **One FIMbox version per deployment**, set in the worker image. The run
   report records it (plan §6.6).
+- **Pin its dependencies too.** Install from FIMbox's `uv.lock` (export it
+  with `uv export --frozen`), not from the ranges in its `pyproject.toml`:
+  new releases of its dependencies have broken it (§11).
 - **To upgrade FIMbox:**
   1. Read its changelog and the diffs of the files in [§3.2](#32-fimbox),
      especially the config classes, the lock and the logging.
@@ -794,7 +867,8 @@ write them here when you have them.
      renamed or removed settings; changed defaults).
   3. Check that the log lines the progress reader matches still exist.
   4. Run the smoke test on a reference area and compare the map with the
-     previous version's.
+     previous version's. `scripts/run_fimbox_benchmark.py` on FIMbox's test
+     area takes about 3 minutes ([§5.4](#54-run-fimbox-locally)).
   5. Existing area builds belong to the old version; plan whether to rebuild
      them or keep both.
 - **Tethys** is pinned in `install.yml` the same way; check plan §13's
@@ -837,6 +911,19 @@ write them here when you have them.
 - **ESLint and `tsc` can take minutes on WSL** when another app's build is
   running at the same time. Keep the repo on the Linux filesystem (not
   `/mnt/c/...`), and don't read a slow run as a hang.
+- **`pip install fimbox` fails on a machine without a C compiler.** arcgis
+  (pulled in through fimbench) needs `gssapi`, which has no wheel. Install
+  `python-gssapi` from conda-forge first ([§5.4](#54-run-fimbox-locally)).
+- **FIMbox's streamflow breaks with the newest dependencies.** `dataretrieval`
+  1.5 and `xarray` 2026.9 break teehr 0.5.0. The FIMbox error ("pip install
+  teehr.fetching.nwm.retrospective_points") points at the wrong thing; import
+  the module yourself to see the real error. Install from FIMbox's `uv.lock`,
+  and do the same in the worker image.
+- **FIMbox's depth raster is in millimetres** (`int16`). Divide by 1000
+  before showing metres. The extent raster is `uint8` 0/1. Both are in
+  EPSG:5070.
+- **Keep FIMbox output folders outside the repo.** They are geospatial data,
+  and `.gitignore` won't catch every file name FIMbox writes.
 - **From FIMsim GUI, expect these too:** restart the Dask scheduler *and*
   workers after changing job code (they keep old code in memory); give each
   worker at least 5 GB of memory; mixed conda/pip PROJ installs make

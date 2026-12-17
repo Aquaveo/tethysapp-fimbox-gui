@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 import type { Feature } from 'geojson';
 import type { Area, NewRunRequest, Run } from './types';
 import { createMockApi } from '../sim/mockStore';
+import { loadRealRun } from '../lib/realRun';
 
 export interface Snapshot {
   areas: Area[];
@@ -22,7 +23,7 @@ export interface FimboxApi {
   areaGeometry(huc8: string): Promise<Feature>;
 }
 
-export const api: FimboxApi = createMockApi();
+export const api: FimboxApi = createMockApi(Date.now, loadRealRun());
 
 export function useFimbox(): Snapshot {
   return useSyncExternalStore(api.subscribe, api.getSnapshot);

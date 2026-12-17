@@ -1,6 +1,7 @@
 // reactapp/src/api/types.ts — the shapes the front end exchanges with the back
 // end. The demo fills them from a mock store (sim/mockStore.ts); Phase 1 will
 // fill them from the Tethys API without changing the pages.
+import type { FeatureCollection } from 'geojson';
 
 /** A HUC8 watershed and the state of its shared area build (design plan §6.1). */
 export type AreaStatus = 'ready' | 'building' | 'not_built';
@@ -63,6 +64,22 @@ export interface RunStats {
   peakFlowCms: number;
 }
 
+/**
+ * What a real FIMbox run produced, for runs that have it. In the demo only the
+ * exported run (scripts/export_real_run.py) does; Phase 1 fills it for every
+ * finished run, with GeoServer layers in place of the image.
+ */
+export interface RunResult {
+  /** Depth classes as one picture, and its corners (TL, TR, BR, BL) in degrees. */
+  floodImage: { url: string; coordinates: [number, number][] };
+  streams: FeatureCollection;
+  /** Hourly flows on the biggest reach around the mapped peak. */
+  flows: { t: number; q: number }[];
+  reach: string;
+  downloads: { extent: string; depth: string };
+  fimboxVersion: string;
+}
+
 export interface Run extends NewRunRequest {
   id: number;
   status: RunStatus;
@@ -73,4 +90,5 @@ export interface Run extends NewRunRequest {
   error?: string;
   log: LogLine[];
   stats?: RunStats;
+  result?: RunResult;
 }
