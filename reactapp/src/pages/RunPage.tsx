@@ -10,7 +10,8 @@ import Hydrograph from '../components/Hydrograph';
 import StatusChip from '../components/StatusChip';
 import { syntheticHydrograph } from '../lib/hydrograph';
 import { DEPTH_CLASSES, syntheticFlood } from '../lib/syntheticFlood';
-import { DEMO_STAGE_MS, FLOW_SOURCE_LABEL, STAGES } from '../sim/catalog';
+import { DEMO_STAGE_MS, FLOW_SOURCE_LABEL, REAL_STAGE_MS, STAGES } from '../sim/catalog';
+import { runsForReal } from '../sim/realJob';
 
 function useNow(intervalMs: number, active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -27,6 +28,8 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-dig
 function Progress({ run, area }: { run: Run; area: Area }) {
   const live = run.status === 'running' || run.status === 'building';
   const now = useNow(200, live);
+  const real = runsForReal(area, run);
+  const stageMs = real ? REAL_STAGE_MS : DEMO_STAGE_MS;
   return (
     <>
       {run.status === 'waiting' && (
@@ -53,7 +56,7 @@ function Progress({ run, area }: { run: Run; area: Area }) {
           {STAGES.map((s) => {
             const st = run.stages.find((x) => x.key === s.key)!;
             const pct = st.state === 'running' && st.startedAt !== undefined
-              ? Math.min(99, Math.round(((now - st.startedAt) / DEMO_STAGE_MS[s.key]) * 100))
+              ? Math.min(95, Math.round(((now - st.startedAt) / stageMs[s.key]) * 100))
               : st.state === 'done' ? 100 : 0;
             return (
               <li key={s.key} className={`stage stage-${st.state}`}>
@@ -66,7 +69,9 @@ function Progress({ run, area }: { run: Run; area: Area }) {
                 <div className="stage-bar"><span style={{ width: `${st.state === 'skipped' ? 100 : pct}%` }} /></div>
                 <div className="muted small">
                   {st.state === 'skipped' && 'Skipped: reuses the shared area build'}
-                  {st.state === 'running' && `${pct}%`}
+                  {st.state === 'running' && (real && st.startedAt !== undefined
+                    ? `Running · ${Math.max(0, Math.round((now - st.startedAt) / 1000))} s`
+                    : `${pct}%`)}
                   {st.state === 'done' && 'Done'}
                   {st.state === 'failed' && 'Failed'}
                   {st.state === 'pending' && (run.status === 'waiting' && s.areaBuild ? 'Built by the other run' : 'Not started')}
@@ -75,11 +80,18 @@ function Progress({ run, area }: { run: Run; area: Area }) {
             );
           })}
         </ol>
-        <p className="muted small">
-          You can leave this page. You’ll get an email and an in-app notice when the run finishes. (Demo stages run in seconds.)
-        </p>
+        {real ? (
+          <p className="muted small">
+            <strong>This run is real.</strong> FIMbox is fetching National Water Model flows for the days around your date
+            and mapping the peak, on this machine. It usually takes under a minute; FIMbox’s own log is below.
+          </p>
+        ) : (
+          <p className="muted small">
+            You can leave this page. You’ll get an email and an in-app notice when the run finishes. (Demo stages run in seconds.)
+          </p>
+        )}
       </section>
-      <details className="card log">
+      <details className="card log" open={real}>
         <summary>Log ({run.log.length} lines, from FIMbox’s processing.log)</summary>
         <pre>{run.log.map((l) => `${clock(l.at)}  ${l.text}`).join('\n')}</pre>
       </details>

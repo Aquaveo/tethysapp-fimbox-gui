@@ -52,6 +52,7 @@ export function parseRealRun(raw: unknown, dir: string): RealRun {
       areaKm2: Math.round((e - w) * (n - s) * KM_PER_DEG * KM_PER_DEG * Math.cos(midLat) * 10) / 10,
       bbox: b.bbox,
       status: 'ready',
+      realRuns: true,
     },
     outline: { ...outline, properties: { huc8: b.huc8 } },
     stats: b.stats,

@@ -16,6 +16,8 @@ export interface Area {
   status: AreaStatus;
   /** Who is building it right now, when status is 'building'. */
   buildingBy?: 'you' | 'another user';
+  /** Built on this machine, so runs here really run FIMbox (lib/realJobs.ts). */
+  realRuns?: boolean;
 }
 
 /** Streamflow sources a run can use (design plan §4.2, step 2). */
@@ -56,6 +58,8 @@ export interface StageProgress {
 export interface LogLine {
   at: number;
   text: string;
+  /** 'fimbox' for lines copied from FIMbox's own processing.log. */
+  source?: 'fimbox';
 }
 
 export interface RunStats {
@@ -91,4 +95,6 @@ export interface Run extends NewRunRequest {
   log: LogLine[];
   stats?: RunStats;
   result?: RunResult;
+  /** Set when FIMbox really runs this run: the back end's job id. */
+  job?: { id: string };
 }
