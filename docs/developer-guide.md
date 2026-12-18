@@ -2,8 +2,8 @@
 
 **Status as of:** 2026-12-17 · **Applies to:** start of Phase 1: a clickable
 front-end demo runs as a Tethys app, FIMbox has run end to end on a small
-area, and the demo can show that run's real map; the API, jobs and workers
-don't exist yet
+area, and new runs on that area really run FIMbox through a local stand-in
+for the workers (§7.3); the real API, jobs and workers don't exist yet
 
 This guide is for the developer who picks up this project. It explains where
 things stand, what you need to know before you start, and why the project
@@ -106,6 +106,7 @@ front end.
 | Tethys app package: installs with `tethys install` and serves the demo at `/apps/fimbox-gui/`, sign-in required | Done (no settings, models or API yet) | `tethysapp/fimbox_gui/`, `install.yml`, `pyproject.toml` ([§5.3](#53-the-full-stack)) |
 | CI (GitHub Actions): the five checks in §10.1 | Done | `.github/workflows/ci.yml` |
 | Real FIMbox output in the demo: run #42 shows a real depth map, streams, hourly flows and GeoTIFF downloads | Done for one exported run; the export is by hand and the bundle stays out of git | `scripts/export_real_run.py`, `reactapp/src/lib/realRun.ts` ([§5.4](#54-run-fimbox-locally), [§7.2](#72-the-front-end-demo)) |
+| Real event runs from the app: a New run on the Neuse area runs FIMbox (Streamflow + Flood map, about 30 s) and ends on its real map | Works on one machine with the area built by hand; a local stand-in for the planned workers | `tethysapp/fimbox_gui/real_runs.py`, `scripts/fimbox_event_job.py` ([§7.3](#73-the-planned-back-end)) |
 | Open decisions answered by the client | Not yet | [§2.3](#23-open-decisions) |
 | Phase 0 benchmark | Started: FIMbox ran end to end on its small test area (2026-12-16), outside the app. HUC8 runs still to do | [phase0-benchmark.md](phase0-benchmark.md), `scripts/run_fimbox_benchmark.py` ([§5.4](#54-run-fimbox-locally)) |
 | Phase 1 prototype (back end, front end, workers) | Not started | — |
@@ -497,7 +498,7 @@ tethysapp-fimbox-gui/
 │       ├── sim/                the simulated back end: engine, catalog, seed, mockStore
 │       ├── fimbox/             settings.json (generated) and settings.ts (validation)
 │       ├── components/         AreaMap, Hydrograph, AdvancedSettings, StatusChip
-│       ├── lib/                hydrograph, wbd (USGS outlines), syntheticFlood, realRun
+│       ├── lib/                hydrograph, wbd (USGS outlines), syntheticFlood, realRun, realJobs
 │       ├── pages/              Home, NewRun, RunPage, pages.css
 │       ├── styles/theme.css    FIM-family colours and fonts (from FIMsim GUI)
 │       └── __tests__/          Vitest unit tests
@@ -505,13 +506,15 @@ tethysapp-fimbox-gui/
 │   ├── build_frontend.sh       npm ci + build; run by `tethys install`
 │   ├── export_fimbox_settings.py   FIMbox settings → settings.json
 │   ├── export_real_run.py      a finished FIMbox run → the demo's run #42 (§5.4)
+│   ├── fimbox_event_job.py     one real event run, started by the app (§7.3)
 │   └── run_fimbox_benchmark.py     runs FIMbox stage by stage, records time and memory
 ├── tests/                      pytest: the exporter, and URL wiring between app, router and Vite
 ├── .github/workflows/ci.yml    CI: the checks in §10.1
 ├── install.yml, pyproject.toml Tethys install file and Python packaging
 └── tethysapp/fimbox_gui/       the Tethys app
     ├── app.py                  App class: name, root_url fimbox-gui, catch-all
-    ├── controllers.py          home: serves the React app for every sub-path
+    ├── controllers.py          home (the React app for every sub-path) and api/real-runs
+    ├── real_runs.py            starts and tracks real event runs (stand-in for workers)
     ├── templates/fimbox_gui/index.html   page that loads the built bundle
     └── public/                 images/ (portal chrome, icon), frontend/ (built, git-ignored)
 ```
@@ -632,6 +635,40 @@ the demo's simulation today.
   a depth yet.
 
 ### 7.3 The planned back end
+
+**What already runs for real (a stand-in, not the design).** On the Neuse
+area, a New run really runs FIMbox:
+
+1. The wizard sends areas with `realRuns` (only the exported area, §5.4) to
+   `POST api/real-runs/` instead of the simulation (`sim/mockStore.ts`,
+   `runsForReal`). Only NWM Retrospective and FIMbox's default terrain
+   settings run for real; the wizard says so.
+2. `real_runs.py` checks the area and date, makes
+   `~/fimbox-runs/app-runs/<id>/`, and starts `scripts/fimbox_event_job.py`
+   as a **separate process in the `fimbox` env** (`FIMBOX_PYTHON`), so the
+   portal env never imports FIMbox.
+3. The job copies the built area, runs FIMbox's streamflow stage (NWM
+   retrospective, ±3 days around the chosen date, peak per reach) and flood
+   map stage, exports the bundle (§5.4), and rewrites `status.json` after
+   every step.
+4. The browser polls `GET api/real-runs/<id>/` every 1.5 s (stages, error,
+   the tail of FIMbox's `processing.log`), then loads the files from
+   `api/real-runs/<id>/files/<name>/`. Runs belong to the signed-in user;
+   other users' runs answer 404.
+
+Safeguards it has: one active real run per user (429 otherwise); a job that
+dies without a final status (killed, out of memory) is reported as failed,
+because `real_runs.py` records its process id and checks it, and so is any
+run still unfinished after 30 minutes; the browser gives
+up after 10 minutes or three failed status checks in a row.
+
+It skips everything below that makes it production-grade: no database (state
+is in files and the browser), no queue or worker containers, no clean-up of
+old run folders, and the page must stay open to see the result. **Before it
+goes on any shared portal**, add an explicit opt-in setting and a disk
+clean-up; today the only thing keeping it off one is that the `fimbox` env
+isn't there (the API then answers 503). Replace it with the pieces in this
+table; keep the endpoints' shape if it helps.
 
 The pieces Phase 1 adds, and where they come from:
 
@@ -890,6 +927,18 @@ write them here when you have them.
   `/apps/fimbox-gui/runs/41` to `/runs/41/` (301) before the catch-all serves
   the React app. React Router accepts both, so don't "fix" it in Django; just
   expect the 301 when testing with `curl`.
+- **Tethys API URLs end in `/`.** `api/real-runs` without the slash gets a
+  301, and a redirected POST loses its body. `lib/realJobs.ts` always adds
+  the slash, as FIMsim GUI's client does.
+- **FIMbox log times depend on the process's `TZ`.** The Django dev server
+  sets `TZ` to the portal's time zone and child processes inherit it, so a
+  job started by the portal logged in UTC while one started from a shell
+  logged local time. `real_runs.py` now starts every job with `TZ=UTC`, and
+  the front end reads FIMbox's times as UTC.
+- **Max depth is driven by a few cells.** On the Hurricane Matthew run, half
+  the flooded cells are under 0.6 m and 99% under 16 m, but the maximum is
+  18 m (pits and ponds in the elevation model). It's FIMbox's own output;
+  consider showing a high percentile instead of the maximum.
 - **Front-end changes need a rebuild to show up in Tethys.** The portal serves
   the built bundle from `public/frontend/`, not the Vite dev server. Run
   `npm --prefix reactapp run build` and hard-refresh.

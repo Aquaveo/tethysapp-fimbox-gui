@@ -14,6 +14,12 @@ export const STAGE_LABEL: Record<StageKey, string> = Object.fromEntries(
   STAGES.map((s) => [s.key, s.label]),
 ) as Record<StageKey, string>;
 
+/**
+ * Typical event-stage times of a real run on the small Neuse area (Phase 0,
+ * docs/phase0-benchmark.md), used only to fill the progress bars.
+ */
+export const REAL_STAGE_MS: Record<StageKey, number> = { inputs: 1, terrain: 1, streamflow: 22000, floodmap: 4000 };
+
 /** Demo stage durations in ms. Real numbers come from the Phase 0 benchmark. */
 export const DEMO_STAGE_MS: Record<StageKey, number> = {
   inputs: 6000,

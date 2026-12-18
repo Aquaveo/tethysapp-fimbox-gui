@@ -14,6 +14,13 @@ import AdvancedSettings from '../components/AdvancedSettings';
 import { MANNINGS_N_KEY, changesAreaBuild, cleanOverrides, lookup } from '../fimbox/settings';
 
 const STEPS = ['Area', 'Flow and time', 'Options and confirm'];
+
+/** Past floods to try on an area FIMbox really runs (all inside the NWM retrospective). */
+const REAL_EVENTS = [
+  { label: 'Hurricane Floyd', date: '1999-09-17' },
+  { label: 'Hurricane Matthew', date: '2016-10-09' },
+  { label: 'Hurricane Florence', date: '2018-09-16' },
+];
 const TODAY = new Date();
 
 function parseImported(text: string): Partial<NewRunRequest> {
@@ -60,6 +67,8 @@ export default function NewRun() {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const area = areas.find((a) => a.huc8 === huc8);
+  // Built on this machine: runs here really run FIMbox (NWM Retrospective only).
+  const realArea = !!area?.realRuns;
   const src = FLOW_SOURCES.find((s) => s.id === source)!;
   const range = src.range(TODAY);
   const flows = useMemo(
@@ -68,7 +77,7 @@ export default function NewRun() {
   );
   const pickedT = time ?? (flows.length ? peakOf(flows).t : undefined);
   const picked = pickedT !== undefined && flows.length ? flowAt(flows, pickedT) : undefined;
-  const datetime = picked ? new Date(picked.t).toISOString().slice(0, 16) : `${date}T12:00`;
+  const datetime = picked && !realArea ? new Date(picked.t).toISOString().slice(0, 16) : `${date}T12:00`;
 
   const filtered = areas.filter((a) => {
     const q = query.trim().toLowerCase();
@@ -76,7 +85,11 @@ export default function NewRun() {
   });
 
   const request: NewRunRequest | null = huc8 ? { huc8, source, datetime, options, privateBuild: makesPrivateBuild(options) } : null;
-  const canNext = step === 0 ? !!area : step === 1 ? !!picked : !!request && (options.outputs.extent || options.outputs.depth);
+  // Real runs use the area as built and FIMbox's defaults; any override would be ignored.
+  const blockedForReal = realArea && (!!request?.privateBuild || Object.keys(options.advanced).length > 0);
+  const canNext = step === 0 ? !!area
+    : step === 1 ? (realArea ? source === 'nwm_retro' : !!picked)
+    : !!request && (options.outputs.extent || options.outputs.depth) && !blockedForReal;
 
   function chooseSource(id: FlowSourceId) {
     setSource(id);
@@ -166,7 +179,8 @@ export default function NewRun() {
             ))}
             {area && (
               <div className={`area-explain area-explain-${area.status}`}>
-                {area.status === 'ready' && <>Terrain for {area.name} is already built and shared. Your run only fetches streamflow and makes the map: <strong>minutes</strong>.</>}
+                {area.status === 'ready' && realArea && <><strong>Real FIMbox runs.</strong> {area.name} is built on this machine, so your run really runs FIMbox: it fetches National Water Model flows and makes the map, in <strong>under a minute</strong>.</>}
+                {area.status === 'ready' && !realArea && <>Terrain for {area.name} is already built and shared. Your run only fetches streamflow and makes the map: <strong>minutes</strong>.</>}
                 {area.status === 'not_built' && <>No one has run {area.name} yet. Your first run <strong>builds the terrain</strong> (stages 1–4), which takes longer and counts as an area build in your quota. Later runs here, by anyone, reuse it.</>}
                 {area.status === 'building' && <>{area.name} is being built by {area.buildingBy === 'you' ? 'one of your runs' : 'another user'}. Your run <strong>waits</strong> and starts on its own when the build finishes. It won’t fail or build twice.</>}
               </div>
@@ -185,11 +199,13 @@ export default function NewRun() {
             <div className="source-list">
               {FLOW_SOURCES.map((s) => (
                 <label key={s.id} className={'source-item' + (s.id === source ? ' is-selected' : '')}>
-                  <input type="radio" name="source" checked={s.id === source} onChange={() => chooseSource(s.id)} />
+                  <input type="radio" name="source" checked={s.id === source} disabled={realArea && s.id !== 'nwm_retro'}
+                    onChange={() => chooseSource(s.id)} />
                   <span><strong>{s.label}</strong><br /><span className="muted small">{s.blurb}</span></span>
                 </label>
               ))}
             </div>
+            {realArea && <p className="muted small">Real runs use NWM Retrospective for now; the other sources stay in the demo.</p>}
             <label className="field">
               <span>Date</span>
               <input
@@ -203,6 +219,23 @@ export default function NewRun() {
               <span className="muted small">{src.label} covers {range.min} to {range.max}.</span>
             </label>
           </section>
+          {realArea ? (
+            <section className="card">
+              <h3 className="h3">Pick the flood to map</h3>
+              <p>FIMbox fetches the hourly NWM flows for <strong>three days either side of {date}</strong> and maps the
+                highest flow in that window.</p>
+              <p className="muted small">Or start from a known flood on the Neuse:</p>
+              <div className="row">
+                {REAL_EVENTS.map((e) => (
+                  <button key={e.date} type="button" className={e.date === date ? 'button-primary small' : 'button-secondary small'}
+                    onClick={() => { setDate(e.date); setTime(undefined); }}>
+                    {e.label} ({e.date.slice(0, 4)})
+                  </button>
+                ))}
+              </div>
+              <p className="muted small">You’ll see the real flows and the exact peak time on the results page.</p>
+            </section>
+          ) : (
           <section className="card">
             <h3 className="h3">Pick the time to map</h3>
             <p className="muted small">Flows at the outlet of {area.name} around {date}. Click the chart to choose a time; it starts at the peak.</p>
@@ -212,6 +245,7 @@ export default function NewRun() {
             )}
             <p className="muted small">Demo flows are synthetic. Phase 1 reads them from {src.label}.</p>
           </section>
+          )}
         </div>
       )}
 
@@ -253,12 +287,18 @@ export default function NewRun() {
               <input ref={fileInput} type="file" accept="application/json,.json" hidden
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) void importConfig(f); e.target.value = ''; }} />
             </div>
+            {blockedForReal && (
+              <div className="notice notice-error">
+                <strong>Can’t run this for real yet.</strong> Real runs on {area.name} use the area as built and FIMbox’s
+                default settings. Set Manning’s <i>n</i> and the advanced settings back to their defaults to run it.
+              </div>
+            )}
           </section>
           <section className="card summary">
             <h3 className="h3">Summary</h3>
             <dl>
               <dt>Area</dt><dd>{area.name}, {area.state} · HUC8 {area.huc8} <AreaChip status={area.status} /></dd>
-              <dt>Flow</dt><dd>{FLOW_SOURCE_LABEL[source]} · {datetime.replace('T', ' ')} UTC</dd>
+              <dt>Flow</dt><dd>{FLOW_SOURCE_LABEL[source]} · {realArea ? `peak within ±3 days of ${date}` : `${datetime.replace('T', ' ')} UTC`}</dd>
               <dt>Outputs</dt><dd>{[options.outputs.extent && 'Extent', options.outputs.depth && 'Depth'].filter(Boolean).join(' + ')}{options.femaComparison ? ' · FEMA comparison' : ''}</dd>
               <dt>Manning’s n</dt><dd>{options.manningsN}</dd>
               <dt>FIMbox settings</dt>
@@ -272,7 +312,8 @@ export default function NewRun() {
                 )}
               </dd>
               <dt>Estimated time</dt>
-              <dd>{makesPrivateBuild(options) ? 'Longer: makes a private area build for these terrain settings'
+              <dd>{realArea && !blockedForReal ? 'Under a minute: a real FIMbox run on this machine (area already built). Real runs always make extent and depth.'
+                : makesPrivateBuild(options) ? 'Longer: makes a private area build for these terrain settings'
                 : area.status === 'ready' ? 'A few minutes (area already built)' : area.status === 'building' ? 'Waits for the area build, then a few minutes' : 'Longer: includes the area build'}
                 <div className="muted small">Placeholder until the Phase 0 benchmark. The demo runs sped up.</div></dd>
               <dt>Quota</dt><dd>17 of 20 runs left this month <span className="muted small">(demo)</span></dd>

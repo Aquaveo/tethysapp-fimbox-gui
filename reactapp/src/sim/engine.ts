@@ -123,6 +123,7 @@ export function startRun(state: SimState, req: NewRunRequest, now: number): [Sim
 /** Advance every run to time `now`. Returns the same object when nothing changed. */
 export function step(state: SimState, now: number): SimState {
   const due = state.runs.some((r) => {
+    if (r.job) return false; // real runs are driven by the back end
     if (r.status === 'waiting') return state.areas[r.huc8]?.status === 'ready';
     if (r.status !== 'building' && r.status !== 'running') return false;
     const cur = r.stages.find((s) => s.state === 'running');
@@ -142,6 +143,7 @@ export function step(state: SimState, now: number): SimState {
   }
 
   for (const run of next.runs) {
+    if (run.job) continue;
     if (run.status !== 'building' && run.status !== 'running') continue;
     const area = next.areas[run.huc8];
     // A stage can finish and the next one start inside one step (e.g. after the
