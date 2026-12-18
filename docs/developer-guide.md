@@ -658,7 +658,8 @@ area, a New run really runs FIMbox:
 
 Safeguards it has: one active real run per user (429 otherwise); a job that
 dies without a final status (killed, out of memory) is reported as failed,
-because `real_runs.py` records its process id and checks it; the browser gives
+because `real_runs.py` records its process id and checks it, and so is any
+run still unfinished after 30 minutes; the browser gives
 up after 10 minutes or three failed status checks in a row.
 
 It skips everything below that makes it production-grade: no database (state

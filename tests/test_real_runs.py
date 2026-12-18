@@ -5,6 +5,7 @@ Loaded by path so the test needs neither Tethys nor FIMbox, as in CI.
 """
 import importlib.util
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -225,4 +226,15 @@ def test_a_launch_that_fails_is_marked_failed_and_frees_the_user(runs):
     assert err.value.status == 503
     (run_dir,) = (runs / "app-runs").iterdir()
     assert json.loads((run_dir / "status.json").read_text())["state"] == "failed"
+    rr.start_run(NEUSE, "2016-10-09T12:00", "ana", launch=Launch())  # not locked out
+
+
+def test_an_old_run_without_a_pid_is_failed_and_frees_the_user(runs):
+    run_id = rr.start_run(NEUSE, "2016-10-09T12:00", "ana", launch=Launch())  # no pid
+    request = runs / "app-runs" / run_id / "request.json"
+    an_hour_ago = request.stat().st_mtime - 3600
+    os.utime(request, (an_hour_ago, an_hour_ago))
+    status = rr.run_status(run_id, "ana")
+    assert status["state"] == "failed"
+    assert "30 minutes" in status["error"]
     rr.start_run(NEUSE, "2016-10-09T12:00", "ana", launch=Launch())  # not locked out

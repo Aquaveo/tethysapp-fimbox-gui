@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -47,7 +48,10 @@ WINDOW_DAYS = 3  # map the peak within ±3 days of the chosen time
 
 FILES = {"run.json", "depth.png", "depth.tif", "extent.tif"}
 FINAL = {"succeeded", "failed"}
-MAX_ACTIVE_PER_USER = 1  # also stops a double click from stacking jobs
+# Stops a double click stacking jobs (the check and mkdir aren't atomic, so two
+# requests racing across portal workers could both get through).
+MAX_ACTIVE_PER_USER = 1
+STALE_AFTER_S = 30 * 60  # real runs take ~30 s; anything this old has stopped
 RUN_ID = re.compile(r"^[0-9a-f]{12}$")
 REPO = Path(__file__).resolve().parents[2]
 JOB_SCRIPT = REPO / "scripts" / "fimbox_event_job.py"
@@ -137,18 +141,24 @@ def _read_status(run_dir):
 
 
 def _settle(run_dir, status):
-    """A run whose job died without a final status is failed, not running forever."""
+    """A run whose job died, never started or hung is failed, not running forever."""
     if status.get("state") in FINAL:
         return status
     try:
         pid = int((run_dir / "job.pid").read_text())
     except (FileNotFoundError, ValueError):
-        return status
-    if _alive(pid):
+        pid = None  # not launched yet, or the portal stopped before it wrote the pid
+    try:
+        stale = time.time() - (run_dir / "request.json").stat().st_mtime > STALE_AFTER_S
+    except FileNotFoundError:
+        stale = True
+    if not stale and (pid is None or _alive(pid)):
         return status
     status = _read_status(run_dir)  # it may have finished in the meantime
     if status.get("state") not in FINAL:
-        status.update(state="failed", error="the FIMbox job stopped unexpectedly (see job.log)")
+        error = ("the FIMbox job didn't finish within 30 minutes (see job.log)" if stale
+                 else "the FIMbox job stopped unexpectedly (see job.log)")
+        status.update(state="failed", error=error)
         write_status(run_dir, status)
     return status
 
