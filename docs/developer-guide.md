@@ -46,6 +46,10 @@ Today it can only be used by writing Python.
 
 ### Your first three things
 
+New to the project? First read [where things stand](where-things-stand.md),
+a one-page summary of the open pull requests, how to run what exists and the
+open items.
+
 1. **Read the [design plan](design-plan.md)**, at least §1–2, §5–6 and §11–12.
    Look at the mockups in §4. Everything else in this guide assumes you know
    the plan.

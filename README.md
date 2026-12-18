@@ -34,7 +34,9 @@ npm run dev     # http://localhost:5173
 See the [design plan](docs/design-plan.md) for the user experience,
 architecture, phases and open decisions, and the
 [developer's guide](docs/developer-guide.md) for setup, status, architecture,
-next steps and the reasons behind each decision.
+next steps and the reasons behind each decision. Picking the project up?
+Start with [where things stand](docs/where-things-stand.md): one page on the
+open pull requests, setup and next steps.
 
 ## Architecture (planned)
 
